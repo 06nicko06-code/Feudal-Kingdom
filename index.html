@@ -182,19 +182,9 @@ let cards=data.cards;
 if(!cards){ cards=getDefaults(); data.cards=cards; }
 getDefaults().forEach(d=>{ if(!cards.find(c=>c.id===d.id)) cards.push(d); });
 cards.forEach(c=>{ if(c.hidden===undefined) c.hidden=false; if(c.counted===undefined) c.counted=true; if(c.local) c.cat="score"; if(!c.sides) c.sides=[{name:c.name, desc:"", type:"cases", cols:8, icons:[], checked:[]}]; c.sides.forEach(s=>{ if(s.type==="track" && s.fixedScore===undefined) s.fixedScore=0; }); });
-function saveLocal(){ data.cards=cards; data.filter=filter; data.view=view; data.showHidden=showHidden; data.showDetail=showDetail; data.showVis=showVis; localStorage.setItem("fk_v11", JSON.stringify(data)); document.getElementById("status").innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString(); render(); }
-function saveKingdom(){ data.kingdomName=document.getElementById("kingdomName").value; saveLocal(); }
-function setFilter(f){ filter=f; saveLocal(); }
-function setView(v){ view=v; data.view=v; saveLocal(); }
-function toggleHide(ci){ cards[ci].hidden=!cards[ci].hidden; saveLocal(); }
-function toggleDetail(){ showDetail=!showDetail; saveLocal(); }
-function toggleVis(){ showVis=!showVis; saveLocal(); }
-function toggleVisCard(ci,e){ if(e) e.stopPropagation(); cards[ci].hidden=!cards[ci].hidden; saveLocal(); }
-function showAllCards(){ cards.forEach(c=>c.hidden=false); saveLocal(); }
-function hideAllCards(){ if(confirm("Masquer toutes les cartes ?")){ cards.forEach(c=>c.hidden=true); saveLocal(); } }
-function saveChainScore(i,val){ data.chain[i].manualScore=val; saveLocal(); }
-function toggleCountedCard(ci,e){ if(e) e.stopPropagation(); cards[ci].counted=!cards[ci].counted; saveLocal(); }
-function quickAdd(){
+function togglePalier(ci,idx){ let s=cards[ci].sides[cards[ci].side||0]; s.checked[idx]=!s.checked[idx]; saveLocal(); if(window.event && window.event.target){ let el=window.event.target.closest('.caseBox'); if(el){ el.classList.toggle('done'); el.innerText = s.checked[idx] ? '✓' : (s.icons ? s.icons[idx] : ''); } } }
+function toggleCase(ci,idx){ let s=cards[ci].sides[cards[ci].side||0]; s.checked[idx]=!s.checked[idx]; saveLocal(); if(window.event && window.event.target){ let el=window.event.target.closest('.caseBox'); if(el){ el.classList.toggle('done'); el.innerText = s.checked[idx] ? '✓' : (s.icons ? s.icons[idx] : ''); } } }
+function toggleLocal(ci,idx){ cards[ci].local.checked[idx]=!cards[ci].local.checked[idx]; saveLocal(); if(window.event && window.event.target){ let el=window.event.target.closest('.caseBox'); if(el){ el.classList.toggle('done'); el.innerText = cards[ci].local.checked[idx] ? '✓' : (cards[ci].local.icons ? cards[ci].local.icons[idx] : ''); } } }
 let txt=document.getElementById("quickInput").value.trim();
 if(!txt) return alert("Colle d'abord la ligne");
 let lines=txt.split("\n").map(l=>l.trim()).filter(l=>l);
