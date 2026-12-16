@@ -2,95 +2,190 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mon Royaume</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartes - Mosaïque 5x3</title>
 <style>
-_{box-sizing:border-box}
-body{font-family:system-ui,sans-serif;background:#f3f0ff;margin:0;padding:10px}
-.wrap{max-width:1200px;margin:auto}
-h1{text-align:center}
-input,textarea{padding:8px;border-radius:8px;border:1px solid #ccc;width:100%}
-.topBar{display:flex;justify-content:space-between;background:white;padding:10px;border-radius:10px;margin:10px 0}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.tabs button{padding:8px 12px;border:none;border-radius:20px;background:#ddd;cursor:pointer}
-.tabs button.active{background:#7209b7;color:white}
-#list{display:grid;gap:10px}
-body:not(.mosaic) #list{grid-template-columns:1fr}
-body.mosaic #list{grid-template-columns:repeat(5,1fr)}
-.card{background:white;border-radius:12px;padding:10px;border:2px solid #e5e0ff;cursor:pointer;min-height:110px}
-.card h3{margin:4px 0;font-size:15px}
-.bar{height:10px;background:#eee;border-radius:10px;overflow:hidden}
-.barFill{height:100%;background:#22c55e}
-.score{font-weight:bold;color:#7209b7;font-size:14px}
-.cardBoxesWrap{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
-.caseBox{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid #999;border-radius:10px;background:#fff;cursor:pointer}
-.caseBox.done{background:#22c55e!important;border-color:#15803d!important;color:white!important}
-.box{border:2px solid #ccc;border-radius:10px;padding:8px;text-align:center;cursor:pointer;background:white}
-.box.done{background:#d1fae5;border-color:#22c55e}
-.boxes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
-button{cursor:pointer;padding:8px;border:none;border-radius:8px}
-body.mosaic .card .details{display:none}
-body.mosaic .card.open .details{display:block}
-.tileHint{display:block;font-size:11px;text-align:center;color:#7209b7}
+*{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f3f1ea;color:#222}
+header{position:sticky;top:0;background:#1e2a32;color:#fff;padding:12px 16px;z-index:10}
+header h1{margin:0 0 8px;font-size:18px}
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.global{background:#ffd95e;color:#111;padding:8px 12px;border-radius:999px;font-weight:800}
+button{cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:999px;padding:8px 12px;font-weight:600}
+button.active{background:#111;color:#fff}
+select,input{padding:8px;border:1px solid #ccc;border-radius:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:12px 16px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:550px){.grid{grid-template-columns:repeat(2,1fr)}}
+.tile{background:#fff;border:2px solid #ddd;border-radius:14px;padding:10px;cursor:pointer;text-align:left}
+.tile.open{border-color:#111;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.tile h3{margin:0 0 4px;font-size:15px}
+.badge{display:inline-block;font-size:11px;background:#eee;border-radius:999px;padding:3px 8px;margin-bottom:6px}
+.bar{height:10px;background:#eee;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:#2e9e6b;width:0%}
+.meta{display:flex;justify-content:space-between;font-size:12px;margin-top:6px;color:#555}
+.detail{display:none;padding:10px 0 2px;border-top:1px dashed #ccc;margin-top:8px}
+.tile.open .detail{display:block}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.chk{border:1px solid #bbb;border-radius:10px;padding:6px 8px;cursor:pointer;background:#fafafa;font-size:13px}
+.chk.on{background:#c9f2d8;border-color:#2e9e6b}
+.stockbox{display:flex;gap:8px;align-items:center}
+.stockbox button{width:32px;height:32px;border-radius:50%;font-size:18px}
+.glory{display:flex;gap:8px;flex-wrap:wrap}
+.circle{width:52px;height:52px;border-radius:50%;border:3px solid #e0a800;background:#fff6c9;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer}
+.circle input{width:44px;border:none;background:transparent;text-align:center;font-weight:900;font-size:16px;outline:none}
+.local{font-weight:800;color:#7a5200}
+details{padding:0 16px 16px}
+details summary{cursor:pointer;font-weight:700}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.row label{display:flex;gap:6px;align-items:center;background:#fff;border:1px solid #ddd;border-radius:999px;padding:6px 10px;font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.card{background:#fff;padding:18px;border-radius:16px;width:min(420px,92vw)}
+.card h2{margin:0 0 10px}
+.card label{display:block;margin:8px 0 2px;font-size:13px;font-weight:700}
+.card input,.card select,.card textarea{width:100%}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>🏰 Mon Royaume</h1>
-<input id="kingdomName" placeholder="Nom du royaume" onchange="saveLocal()">
-<div class="topBar"><div>Total : <b id="scoreDisplay">0</b></div><div id="status">💾 Prêt</div></div>
-<div class="tabs">
-<button id="tabAll" onclick="setFilter('all')">Toutes</button>
-<button id="tabPerm" onclick="setFilter('perm')">Permanente</button>
-<button id="tabStock" onclick="setFilter('stock')">Stock</button>
-<button id="tabScore" onclick="setFilter('score')">⭐ Cartes à score</button>
-<button id="tabOther" onclick="setFilter('other')">Autre</button>
+<header>
+<h1>🃏 Mes Cartes</h1>
+<div class="top">
+<span class="global">⭐ Global : <span id="globalScore">0</span> pts</span>
+<button onclick="openAdd()">＋ Ajout rapide</button>
+<select id="manageSelect" onchange="toggleVisible(this.value)"><option value="">👁️ Afficher / Masquer une carte...</option></select>
+<span style="font-size:12px;opacity:.8">Déroulant Permanente = décocher = ne compte plus dans le global</span>
 </div>
-<div class="tabs">
-<button id="viewList" onclick="setView('list')">📋 Liste</button>
-<button id="viewMosaic" onclick="setView('mosaic')">🔲 Mosaïque</button>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<details>
+<summary>⚙️ Gérer ma liste — Afficher / Masquer + Désélectionner Permanentes</summary>
+<div id="manageList"></div>
+</details>
+
+<div class="grid" id="grid"></div>
+<p style="padding:0 16px;color:#666;font-size:13px">Astuce : Clique une carte pour l'ouvrir. Clique une autre, la précédente se ferme seule. Les coches et les scores se voient en direct.</p>
+
+<div class="modal" id="addModal">
+<div class="card">
+<h2>＋ Nouvelle carte</h2>
+<label>Nom de la carte</label><input id="fName" placeholder="Ex: Exportation, Mine...">
+<label>Catégorie — Choisis une des 4 OU crée une nouvelle</label>
+<select id="fCat" onchange="document.getElementById('fNewCat').style.display=this.value==='__NEW__'?'block':'none'">
+<option value="Permanente">Permanente</option>
+<option value="Cartes à score">Cartes à score</option>
+<option value="Stockage">Stockage</option>
+<option value="Autres">Autres</option>
+<option value="__NEW__">＋ Créer une nouvelle catégorie...</option>
+</select>
+<input id="fNewCat" placeholder="Nom de la nouvelle catégorie" style="display:none;margin-top:6px">
+<label>Type à l'intérieur de la catégorie</label>
+<select id="fSub">
+<option value="coche">Coche simple / Coches = score</option>
+<option value="gloire">Cercles de gloire — score manuel</option>
+<option value="stock">Stockage unités</option>
+</select>
+<label>Nombre de cases / cercles / unités max</label><input id="fCount" type="number" value="4" min="1" max="20">
+<label>Règle de score (ex: 2 pts par coche, 3 pts par unité)</label><input id="fRule" value="2" type="number">
+<label>Symbole ressource dans les cases (optionnel, ex: 🪵 🪨 🌾)</label><input id="fSym" placeholder="Ex: 🪵">
+<div style="display:flex;gap:8px;margin-top:12px"><button onclick="saveAdd()" style="background:#111;color:#fff;flex:1">Ajouter</button><button onclick="closeAdd()" style="flex:1">Annuler</button></div>
+<p style="font-size:12px;color:#666">Si nouvelle catégorie → score automatiquement LOCAL, jamais dans le global, pour ne pas casser le reste.</p>
 </div>
-<div id="hiddenBar"></div>
-<div id="list"></div>
-<h2>⚡ Ajout rapide</h2>
-<p style="font-size:12px;color:#666">Exemple : LOCAL | Inventrice (34) | Personne. Vaut 5 points par case cochée. | ⬜ ; ⬜ ; ⬜ | 5 | 0</p>
-<textarea id="quickInput" rows="3" placeholder="Colle ta ligne ici..."></textarea>
-<button onclick="quickAdd()" style="background:#2a9d8f;color:white;padding:10px;width:100%;margin-top:6px">➕ AJOUTER EN 1 CLIC</button>
-<h2>📂 Sauvegarde</h2>
-<button onclick="exportData()">⬇ Exporter</button>
-<button onclick="document.getElementById('fileInput').click()">📂 Charger mon fichier</button>
-<button onclick="resetAll()" style="background:#e76f51;color:white">🔄 Tout réinitialiser</button>
-<input type="file" id="fileInput" style="display:none" onchange="importData(event)">
 </div>
+
 <script>
-let data={};
-try{data=JSON.parse(localStorage.getItem("fk_v14")||"null")||{};}catch(e){data={};}
-let defaultCards=[{name:"Inventrice (34)",cat:"score",side:0,hidden:false,sides:[{name:"Inventrice (34)",desc:"Personne. Vaut 5 points par case cochée.",type:"local"}],local:{icons:["⬜","⬜","⬜"],checked:[false,false,false],base:0,per:5}}];
-let cards=Array.isArray(data.cards)&&data.cards.length>0?data.cards:defaultCards;
-cards=cards.filter(c=>c&&c.name&&c.sides&&c.sides[0]);
-if(cards.length===0)cards=defaultCards;
-let filter=data.filter||"all";
-let view=data.view||"mosaic";
-let openCi=-1;
-function saveLocal(){try{data.cards=cards;data.filter=filter;data.view=view;data.kingdomName=document.getElementById("kingdomName").value;localStorage.setItem("fk_v14",JSON.stringify(data));}catch(e){}let st=document.getElementById("status");if(st)st.innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString();render();}
-function saveNoRender(){try{data.cards=cards;data.filter=filter;data.view=view;localStorage.setItem("fk_v14",JSON.stringify(data));}catch(e){}let st=document.getElementById("status");if(st)st.innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString();}
-function resetAll(){if(confirm("Tout effacer et remettre Inventrice ?")){localStorage.removeItem("fk_v14");cards=JSON.parse(JSON.stringify(defaultCards));openCi=-1;saveLocal();}}
-function setFilter(f){filter=f;saveLocal();}
-function setView(v){view=v;saveLocal();}
-function toggleOpen(ci,e){if(e)e.stopPropagation();openCi=(openCi===ci?-1:ci);render();}
-function getTileInfo(c){try{if(c.local){let done=(c.local.checked||[]).filter(Boolean).length;return{pct:c.local.icons.length?Math.round(done/c.local.icons.length_100):0,score:(c.local.base||0)+done_(c.local.per||0)};}let s=c.sides[c.side||0];if(!s)return{pct:0,score:0};if(s.type==="cases"){let done=(s.checked||[]).filter(Boolean).length;return{pct:s.icons.length?Math.round(done/s.icons.length_100):0,score:(s.baseScore||0)+done};}if(s.type==="score"){let max=-1;(s.checked||[]).forEach((v,i)=>{if(v)max=i;});let sc=max>=0?(s.base||0)+((s.scores||[])[max]||0):(s.base||0);if((s.scores||[]).length>0&&(s.scores||[]).every(v=>v===0))sc=0;return{pct:(s.scores||[]).length?Math.round((s.checked||[]).filter(Boolean).length/(s.scores||[]).length_100):0,score:sc};}}catch(e){}return{pct:0,score:0};}
-function calcScores(){let total=0;cards.forEach(c=>{if(c.hidden)return;let info=getTileInfo(c);if(c.cat==="perm"||c.cat==="score")total+=info.score;});return total;}
-function toggleLocal(ci,idx){cards[ci].local.checked[idx]=!cards[ci].local.checked[idx];saveNoRender();let el=window.event?window.event.target.closest('.caseBox'):null;if(el){let c=cards[ci];el.classList.toggle('done',c.local.checked[idx]);el.innerText=c.local.checked[idx]?'✓':c.local.icons[idx];let cardEl=el.closest('.card');if(cardEl){let done=c.local.checked.filter(Boolean).length;let pct=Math.round(done/c.local.icons.length_100);let bar=cardEl.querySelector('.barFill');if(bar)bar.style.width=pct+'%';let pctTxt=cardEl.querySelector('.pctTxt');if(pctTxt)pctTxt.innerText=pct+'% rempli';let scEl=cardEl.querySelector('.score');if(scEl)scEl.innerText='Score : '+(c.local.base+done_c.local.per);let cnt=cardEl.querySelector('.cntTxt');if(cnt)cnt.innerText=done+' / '+c.local.icons.length+' - Score local : '+(c.local.base+done_c.local.per);let tot=document.getElementById("scoreDisplay");if(tot)tot.innerText=calcScores();}}}
-function toggleCase(ci,idx){let s=cards[ci].sides[cards[ci].side||0];s.checked[idx]=!s.checked[idx];saveNoRender();let el=window.event?window.event.target.closest('.caseBox'):null;if(el){el.classList.toggle('done',s.checked[idx]);el.innerText=s.checked[idx]?'✓':s.icons[idx];}let tot=document.getElementById("scoreDisplay");if(tot)tot.innerText=calcScores();}
-function togglePalier(ci,idx){let s=cards[ci].sides[cards[ci].side||0];s.checked[idx]=!s.checked[idx];saveNoRender();let el=window.event?window.event.target.closest('.box'):null;if(el)el.classList.toggle('done',s.checked[idx]);let tot=document.getElementById("scoreDisplay");if(tot)tot.innerText=calcScores();}
-function resetLocal(ci){cards[ci].local.checked=cards[ci].local.checked.map(()=>false);saveLocal();}
-function resetSide(ci){let s=cards[ci].sides[cards[ci].side||0];if(s.checked)s.checked=s.checked.map(()=>false);saveLocal();}
-function delCard(ci){if(confirm("Supprimer cette carte ?")){cards.splice(ci,1);if(openCi===ci)openCi=-1;saveLocal();}}
-function toggleHide(ci){cards[ci].hidden=!cards[ci].hidden;saveLocal();}
-function quickAdd(){let txt=document.getElementById("quickInput").value.trim();if(!txt)return alert("Colle une ligne d'abord");let parts=txt.split("|").map(p=>p.trim());let type=parts[0].toUpperCase();if(type==="LOCAL"){let name=parts[1]||"Sans nom";let desc=parts[2]||"";let icons=(parts[3]||"⬜ ; ⬜ ; ⬜").split(";").map(s=>s.trim()||"⬜");let per=parseFloat(parts[4])||0;let base=parseFloat(parts[5])||0;cards.push({name:name,cat:"score",side:0,hidden:false,sides:[{name:name,desc:desc,type:"local"}],local:{icons:icons,checked:icons.map(()=>false),base:base,per:per}});}else if(type==="CASE"){let name=parts[1]||"Sans nom";let desc=parts[2]||"";let icons=(parts[3]||"").split(";").map(s=>s.trim()).filter(Boolean);let base=parseFloat(parts[4])||0;cards.push({name:name,cat:"score",side:0,hidden:false,sides:[{name:name,desc:desc,type:"cases",icons:icons,checked:icons.map(()=>false),baseScore:base}]});}else if(type==="PERM"){let name=parts[1]||"Sans nom";let desc=parts[2]||"";let costs=(parts[3]||"").split(",").map(s=>s.trim());let scores=(parts[4]||"").split(",").map(s=>parseFloat(s)||0);cards.push({name:name,cat:"perm",side:0,hidden:false,sides:[{name:name,desc:desc,type:"score",costs:costs,scores:scores,checked:scores.map(()=>false),base:0}]});}else{return alert("Type inconnu. Utilise LOCAL | CASE | PERM");}document.getElementById("quickInput").value="";saveLocal();alert("Carte ajoutée !");}
-function exportData(){let blob=new Blob([JSON.stringify({cards:cards},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mon-royaume.json";a.click();}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let j=JSON.parse(r.result);if(j.cards){cards=j.cards;saveLocal();alert("Fichier chargé !");}}catch(err){alert("Fichier invalide");}};r.readAsText(f);}
-function render(){try{document.body.classList.toggle("mosaic",view==="mosaic");let vl=document.getElementById("viewList");if(vl)vl.className=view==="list"?"active":"";let vm=document.getElementById("viewMosaic");if(vm)vm.className=view==="mosaic"?"active":"";let kn=document.getElementById("kingdomName");if(kn)kn.value=data.kingdomName||"";["all","perm","stock","score","other"].forEach(f=>{let el=document.getElementById(f==="all"?"tabAll":f==="perm"?"tabPerm":f==="stock"?"tabStock":f==="score"?"tabScore":"tabOther");if(el)el.className=(filter===f?"active":"");});let hiddenCount=cards.filter(c=>c.hidden).length;let visibleCount=cards.filter(c=>!c.hidden).length;document.getElementById("hiddenBar").innerHTML='<div style="font-size:12px;color:#666">'+visibleCount+' carte(s) affichée(s) - '+hiddenCount+' masquée(s)</div>';document.getElementById("scoreDisplay").innerText=calcScores();let visible=cards.filter(c=>{if(c.hidden)return false;if(filter==="all")return true;if(filter==="perm")return c.cat==="perm";if(filter==="stock")return c.cat==="stock";if(filter==="score")return c.cat==="score";if(filter==="other")return c.cat==="other";return true;});if(visible.length===0){document.getElementById("list").innerHTML='<div style="text-align:center;color:#aaa;padding:12px">Aucune carte dans cette catégorie.</div>';return;}document.getElementById("list").innerHTML=visible.map((c)=>{let ci=cards.indexOf(c);let s=c.sides[c.side||0]||c.sides[0];let info=getTileInfo(c);let catLabel=c.cat==="perm"?"Permanente":c.cat==="stock"?"📦 Stock":c.cat==="score"?"⭐ Cartes à score":"🃏 Autre";let isOpen=(openCi===ci);let tileHead='<div onclick="toggleOpen('+ci+', event)"><div style="font-size:11px;color:#888">'+c.name+' - '+catLabel+'</div><h3>'+s.name+'</h3><div class="bar"><div class="barFill" style="width:'+info.pct+'%"></div></div><div class="pctTxt" style="font-size:12px;text-align:center">'+info.pct+'% rempli</div><div class="score" style="text-align:center">Score : '+info.score+'</div><div class="tileHint">👆 Cliquer pour ouvrir</div></div>';let details="";if(c.local){let done=c.local.checked.filter(Boolean).length;let sc=c.local.base+done*c.local.per;let boxes=c.local.icons.map((ic,idx)=>'<div class="caseBox '+(c.local.checked[idx]?"done":"")+'" onclick="toggleLocal('+ci+','+idx+')">'+(c.local.checked[idx]?"✓":ic)+'</div>').join("");details='<div class="details"><div class="cardBoxesWrap">'+boxes+'</div><div class="cntTxt" style="font-size:13px;text-align:center">'+done+' / '+c.local.icons.length+' - Score local : <b>'+sc+'</b></div><p>'+s.desc+'</p><button onclick="resetLocal('+ci+')" style="background:#ddd">↩ Décocher tout</button> <button onclick="toggleHide('+ci+')">👁️ Masquer</button> <button onclick="delCard('+ci+')" style="background:#e76f51;color:white">🗑 Supprimer</button></div>';}else if(s.type==="cases"){let boxes=s.icons.map((ic,idx)=>'<div class="caseBox '+(s.checked[idx]?"done":"")+'" onclick="toggleCase('+ci+','+idx+')">'+(s.checked[idx]?"✓":ic)+'</div>').join("");let done=(s.checked||[]).filter(Boolean).length;details='<div class="details"><div class="cardBoxesWrap">'+boxes+'</div><div style="text-align:center">'+done+' / '+s.icons.length+' cases</div><p>'+s.desc+'</p><button onclick="resetSide('+ci+')" style="background:#ddd">↩ Décocher tout</button> <button onclick="toggleHide('+ci+')">👁️ Masquer</button> <button onclick="delCard('+ci+')" style="background:#e76f51;color:white">🗑 Supprimer</button></div>';}else{let boxes=(s.scores||[]).map((sc,idx)=>'<div class="box '+(s.checked[idx]?"done":"")+'" onclick="togglePalier('+ci+','+idx+')"><small>'+((s.costs||[])[idx]||"")+'</small><br>'+sc+(s.checked[idx]?" ✓":"")+'</div>').join("");details='<div class="details"><div class="boxes">'+boxes+'</div><p>'+s.desc+'</p><button onclick="resetSide('+ci+')" style="background:#ddd">↩ Décocher</button> <button onclick="toggleHide('+ci+')">👁️ Masquer</button> <button onclick="delCard('+ci+')" style="background:#e76f51;color:white">🗑 Supprimer</button></div>';}return '<div class="card '+(c.hidden?"hiddenCard":"")+' '+(isOpen?"open":"")+'">'+tileHead+details+'</div>';}).join("");}catch(err){document.getElementById("list").innerHTML='<div style="background:#fee;padding:12px;border-radius:10px">Erreur affichage, clique sur Tout réinitialiser en bas. Détail : '+err.message+'</div>';}}
+let cats=["Toutes","Permanente","Stockage","Cartes à score","Autres"];
+let activeTab="Toutes";
+let cards=[
+{id:1,name:"Exportation",cat:"Stockage",sub:"stock",rule:3,sym:"📦",max:6,units:0,visible:true},
+{id:2,name:"Mine d'Or",cat:"Permanente",sub:"coche",rule:2,sym:"🪙",checks:[false,false,false,false],visible:true,active:true},
+{id:3,name:"Atelier",cat:"Permanente",sub:"coche",rule:3,sym:"🔨",checks:[false,false,false],visible:true,active:true},
+{id:4,name:"Fête du Village",cat:"Cartes à score",sub:"coche",rule:2,sym:"🎉",checks:[false,false,false,false,false],visible:true},
+{id:5,name:"Gloire du Héros",cat:"Cartes à score",sub:"gloire",rule:0,sym:"⭐",circles:[0,0,0],visible:true},
+{id:6,name:"Grenier",cat:"Stockage",sub:"stock",rule:2,sym:"🌾",max:5,units:0,visible:true},
+{id:7,name:"Pêche",cat:"Autres",sub:"coche",rule:0,sym:"🐟",checks:[false,false,false],visible:true},
+{id:8,name:"Chasse",cat:"Autres",sub:"coche",rule:0,sym:"🦌",checks:[false,false],visible:true},
+{id:9,name:"Marché",cat:"Cartes à score",sub:"gloire",rule:0,sym:"💰",circles:[0,0],visible:true},
+{id:10,name:"Forêt",cat:"Permanente",sub:"coche",rule:1,sym:"🌲",checks:[false,false,false,false],visible:true,active:true},
+{id:11,name:"Port",cat:"Stockage",sub:"stock",rule:4,sym:"⚓",max:4,units:0,visible:true},
+{id:12,name:"Taverne",cat:"Autres",sub:"coche",rule:0,sym:"🍺",checks:[false,false,false,false],visible:true},
+];
+let openId=null;
+
+function scoreOf(c){
+ if(c.sub==="coche" && c.checks) return c.checks.filter(Boolean).length * (c.rule||0);
+ if(c.sub==="gloire" && c.circles) return c.circles.reduce((a,b)=>a+(+b||0),0);
+ if(c.sub==="stock") return (c.units||0)*(c.rule||0);
+ return 0;
+}
+function isGlobal(c){
+ if(c.cat==="Permanente" && c.active===false) return false;
+ if(c.cat!=="Permanente") return false;
+ return true;
+}
+function progress(c){
+ if(c.checks) return Math.round(c.checks.filter(Boolean).length/c.checks.length*100);
+ if(c.circles) return Math.round(c.circles.filter(v=>v>0).length/c.circles.length*100);
+ if(c.sub==="stock") return Math.round((c.units||0)/(c.max||1)*100);
+ return 0;
+}
+function renderTabs(){
+ document.getElementById("tabs").innerHTML=cats.map(c=>`<button class="${c===activeTab?'active':''}" onclick="activeTab='${c}';openId=null;render()">${c}</button>`).join("");
+}
+function render(){
+ renderTabs();
+ let list=cards.filter(c=>c.visible && (activeTab==="Toutes"||c.cat===activeTab));
+ // Mosaïque 5 x 3 : on affiche 15 max, le reste en dessous si besoin
+ document.getElementById("grid").innerHTML=list.map(c=>{
+  let sc=scoreOf(c);
+  let label = isGlobal(c) ? `Global ${sc}` : `Local ${sc}`;
+  let detail="";
+  if(c.sub==="coche"){
+   detail=`<div class="checks">${c.checks.map((v,i)=>`<span class="chk ${v?'on':''}" onclick="event.stopPropagation();toggleCheck(${c.id},${i})">${c.sym||'✓'} ${v?'☑':'☐'} ${i+1}</span>`).join("")}</div><p style="font-size:12px;color:#666">Règle : ${c.rule||0} pts par coche. ${isGlobal(c)?'→ Compte dans le global.':c.cat==="Permanente"?'→ Désélectionnée, ne compte plus.':'→ Score local sur la carte.'}</p>`;
+  } else if(c.sub==="gloire"){
+   detail=`<p style="font-size:12px">Clique un cercle et écris le score à la main. Tous les cercles s'additionnent, score reste LOCAL.</p><div class="glory">${c.circles.map((v,i)=>`<span class="circle" onclick="event.stopPropagation();editCircle(${c.id},${i},this)">${v||'✎'}</span>`).join("")}</div><p class="local">Total local : ${sc} pts</p>`;
+  } else if(c.sub==="stock"){
+   detail=`<div class="stockbox"><button onclick="event.stopPropagation();changeStock(${c.id},-1)">−</button><b>${c.units} ${c.sym} / ${c.max}</b><button onclick="event.stopPropagation();changeStock(${c.id},1)">＋</button></div><p style="font-size:12px;color:#666">Règle : ${c.rule} pts par unité. Comme Exportation, mais pas permanente. Score : ${sc} local, sauf si Permanente.</p>`;
+  }
+  return `<div class="tile ${openId===c.id?'open':''}" onclick="openCard(${c.id})"><h3>${c.name}</h3><span class="badge">${c.cat} • ${c.sub==="gloire"?'Cercles de gloire':c.sub==="stock"?'Stockage':'Coches'} ${c.sym||''}</span><div class="bar"><i style="width:${progress(c)}%"></i></div><div class="meta"><span>${progress(c)}% rempli</span><b>${label} pts</b></div><div class="detail" onclick="event.stopPropagation()">${detail}<p style="font-size:11px;color:#888">Cliquer à nouveau sur la tuile pour fermer.</p></div></div>`;
+ }).join("") || "<p style='padding:10px'>Aucune carte dans cet onglet. Utilise Ajout rapide.</p>";
+ let g=cards.filter(c=>isGlobal(c)).reduce((a,c)=>a+scoreOf(c),0);
+ document.getElementById("globalScore").textContent=g;
+ // Gestion liste
+ document.getElementById("manageList").innerHTML=cards.map(c=>`<div class="row"><label><input type="checkbox" ${c.visible?'checked':''} onchange="cards.find(x=>x.id===${c.id}).visible=this.checked;render()"> 👁️ ${c.name} — ${c.cat}</label>${c.cat==="Permanente"?`<label><input type="checkbox" ${c.active!==false?'checked':''} onchange="cards.find(x=>x.id===${c.id}).active=this.checked;render()"> ✅ Compter dans le global</label>`:''}</div>`).join("");
+ let sel=document.getElementById("manageSelect");
+ let cur=sel.value; sel.innerHTML=`<option value="">👁️ Afficher / Masquer une carte...</option>`+cards.map(c=>`<option value="${c.id}">${c.visible?'✅':'🚫'} ${c.name} — ${c.cat}</option>`).join(""); sel.value=cur;
+}
+function openCard(id){ openId = (openId===id?null:id); render(); }
+function toggleCheck(id,i){ let c=cards.find(x=>x.id===id); c.checks[i]=!c.checks[i]; render(); }
+function changeStock(id,d){ let c=cards.find(x=>x.id===id); c.units=Math.max(0,Math.min(c.max,c.units+d)); render(); }
+function editCircle(id,i,el){ event.stopPropagation(); let c=cards.find(x=>x.id===id); let inp=document.createElement("input"); inp.type="number"; inp.value=c.circles[i]||""; inp.placeholder="0"; el.innerHTML=""; el.appendChild(inp); inp.focus(); inp.onblur=()=>{c.circles[i]=+inp.value||0; render();}; inp.onkeydown=e=>{if(e.key==="Enter") inp.blur();}; }
+function toggleVisible(id){ if(!id) return; let c=cards.find(x=>x.id==id); c.visible=!c.visible; render(); }
+function openAdd(){ document.getElementById("addModal").classList.add("show"); }
+function closeAdd(){ document.getElementById("addModal").classList.remove("show"); }
+function saveAdd(){
+ let name=document.getElementById("fName").value.trim()||"Nouvelle carte";
+ let catSel=document.getElementById("fCat").value;
+ let newCat=document.getElementById("fNewCat").value.trim();
+ let cat = catSel==="__NEW__" ? (newCat||"Nouvelle catégorie") : catSel;
+ let isNewCat = catSel==="__NEW__";
+ if(isNewCat && !cats.includes(cat)){ cats.push(cat); }
+ let sub=document.getElementById("fSub").value;
+ let count=+document.getElementById("fCount").value||4;
+ let rule=+document.getElementById("fRule").value||0;
+ let sym=document.getElementById("fSym").value.trim()||"✓";
+ let c={id:Date.now(),name,cat,sub,rule,sym,visible:true};
+ // Si nouvelle catégorie → score toujours LOCAL : on ne met jamais en Permanente
+ if(c.cat==="Permanente" && !isNewCat){ c.checks=Array(count).fill(false); c.active=true; }
+ else if(sub==="gloire"){ c.circles=Array(count).fill(0); }
+ else if(sub==="stock"){ c.max=count; c.units=0; }
+ else { c.checks=Array(count).fill(false); }
+ // Si nouvelle catégorie, on force cat custom et score local (jamais global)
+ if(isNewCat){ c.cat=cat; }
+ cards.push(c); activeTab=cat; closeAdd(); render();
+}
 render();
 </script>
 </body>
