@@ -62,13 +62,13 @@ body:not(.mosaic) .tileHint{display:none}
 <input type="file" id="fileInput" style="display:none" onchange="importData(event)">
 </div>
 <script>
-let data = JSON.parse(localStorage.getItem("fk_v12") || "null") || {};
+let data = JSON.parse(localStorage.getItem("fk_v13") || "null") || {};
 let cards = data.cards || [{name:"Inventrice (34)",cat:"score",side:0,hidden:false,sides:[{name:"Inventrice (34)",desc:"Personne. Vaut 5 points par case cochée.",type:"local"}],local:{icons:["⬜","⬜","⬜"],checked:[false,false,false],base:0,per:5}}];
 let filter = data.filter || "all";
 let view = data.view || "mosaic";
 let openCi = -1;
-function saveLocal(){data.cards=cards;data.filter=filter;data.view=view;localStorage.setItem("fk_v12",JSON.stringify(data));let st=document.getElementById("status");if(st)st.innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString();render();}
-function saveNoRender(){data.cards=cards;data.filter=filter;data.view=view;localStorage.setItem("fk_v12",JSON.stringify(data));let st=document.getElementById("status");if(st)st.innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString();}
+function saveLocal(){data.cards=cards;data.filter=filter;data.view=view;localStorage.setItem("fk_v13",JSON.stringify(data));let st=document.getElementById("status");if(st)st.innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString();render();}
+function saveNoRender(){data.cards=cards;data.filter=filter;data.view=view;localStorage.setItem("fk_v13",JSON.stringify(data));let st=document.getElementById("status");if(st)st.innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString();}
 function setFilter(f){filter=f;saveLocal();}
 function setView(v){view=v;saveLocal();}
 function toggleOpen(ci,e){if(e)e.stopPropagation();openCi=(openCi===ci?-1:ci);render();}
