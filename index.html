@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Feudal Kingdom</title>
+  /* FIX MOSAIQUE COMPACTE - à la fin pour écraser le reste */
+.mosaic #list{display:flex !important;flex-wrap:wrap !important;gap:6px !important;align-items:flex-start !important}
+.mosaic #list .card{width:calc(20% - 5px) !important;flex:none !important;height:auto !important;min-height:0 !important;padding:6px !important;overflow:hidden !important}
+.mosaic #list .card p{display:none !important}
+.mosaic #list .card button{display:none !important}
+.mosaic #list .card .eff{display:none !important}
+.mosaic #list .card .boxes{flex-wrap:wrap !important}
+.mosaic #list .card .box{width:32px !important;min-height:32px !important;font-size:11px !important}
+.mosaic #list .card .caseBox{width:30px !important;height:30px !important;font-size:12px !important}
 <style>
 body{font-family:system-ui;background:#1a1a2e;color:white;padding:12px;max-width:560px;margin:auto}
 h1{text-align:center;font-size:20px}
