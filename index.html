@@ -134,7 +134,7 @@
 <div class="top" style="max-width:560px;margin:0 auto 12px auto"><div>📦 Mes Cartes</div><div id="totalScore" style="font-size:14px;color:#ccc">Total = Permanentes cochées dans le détail</div><div id="status" style="font-size:12px;color:#90e0a0">Sauvegarde auto</div><div id="hiddenBar" style="margin-top:8px"></div></div>
 <button class="save" style="max-width:560px;margin:4px auto;display:block" onclick="saveFile()">💾 SAUVEGARDER EN FICHIER</button>
 <label class="load">📂 CHARGER MON FICHIER<input type="file" accept=".txt,.json" style="display:none" onchange="loadFile(event)"></label>
-<div class="tabs"><div class="tab active" id="tabAll" onclick="setFilter('all')">Tout</div><div class="tab" id="tabPerm" onclick="setFilter('perm')">Permanentes</div><div class="tab" id="tabStock" onclick="setFilter('stock')">Stocks</div><div class="tab" id="tabOther" onclick="setFilter('other')">Autres</div></div>
+<div class="tabs"><div class="tab active" id="tabAll" onclick="setFilter('all')">Tout</div><div class="tab" id="tabPerm" onclick="setFilter('perm')">Permanentes</div><div class="tab" id="tabStock" onclick="setFilter('stock')">Stocks</div><div class="tab" id="tabScore" onclick="setFilter('score')">Cartes à score</div><div class="tab" id="tabOther" onclick="setFilter('other')">Autres</div>
 <div class="viewTabs"><div class="viewTab" id="viewList" onclick="setView('list')">📜 Liste - 1 par ligne</div><div class="viewTab" id="viewMosaic" onclick="setView('mosaic')">🔲 Mosaïque - 5 par ligne</div></div>
 <div id="expanded"></div>
 <div id="list"></div>
@@ -270,7 +270,7 @@ function quickAdd(){
       let name=parts[1]; let desc=parts[2]||""; let iconsStr=parts[3]||""; let per=parseInt(parts[4])||0; let base=parseInt(parts[5])||0;
       if(!name || !iconsStr){ alert("Ligne LOCAL incomplète : "+line); return; }
       let icons=iconsStr.split(";").map(x=>x.trim()).filter(x=>x!=="");
-      cards.push({id:"local_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, local:{icons:icons, checked:icons.map(()=>false), per:per, base:base}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]});
+      cards.push({id:"local_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"score", name:name, hidden:false, counted:false, local:{icons:icons, checked:icons.map(()=>false), per:per, base:base}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]});
       added++; return;
     }
     if(kind==="GLOIRE"){
@@ -484,7 +484,7 @@ function renderFullCard(c, ci){
 
 function render(){
   document.getElementById("kingdomName").value=data.kingdomName||"";
-  ["all","perm","stock","other"].forEach(f=>{ let el=document.getElementById(f==="all"?"tabAll":f==="perm"?"tabPerm":f==="stock"?"tabStock":"tabOther"); if(el) el.className="tab"+(filter===f?" active":""); });
+  ["all","perm","stock","score","other"].forEach(f=>{ let el=document.getElementById(f==="all"?"tabAll":f==="perm"?"tabPerm":f==="stock"?"tabStock":f==="score"?"tabScore":"tabOther"); if(el) el.className="tab"+(filter===f?" active":""); });
   document.getElementById("viewList").className="viewTab"+(viewMode==="list"?" active":"");
   document.getElementById("viewMosaic").className="viewTab"+(viewMode==="mosaic"?" active":"");
   let hiddenCount=cards.filter(c=>c.hidden).length;
@@ -529,7 +529,8 @@ function render(){
   let doneScores=data.chain.filter(n=>n.type==="circle" && n.done).length; let donePurges=data.chain.filter(n=>n.type==="square" && n.done).length;
   document.getElementById("chainDetail").innerHTML=`✅ Scores cochés : <b>${doneScores} / 11</b> | 🗑️ Purges cochées : <b>${donePurges} / 10</b> | Total Permanentes cochées : <b>${calc.grandTotal}</b>`;
   document.getElementById("purgeList").innerHTML=data.purgeList.map((p,i)=>`<div class="purgeItem"><input type="checkbox" ${p.done?"checked":""} onchange="togglePurgeItem(${i})"><span style="${p.done?"text-decoration:line-through;opacity:0.6":""}">${p.name}</span><button onclick="delPurge(${i})" style="width:36px;background:#e76f51;color:white;padding:4px">✕</button></div>`).join("");
-  let visible=cards.filter(c=>{ if(c.hidden) return false; if(filter==="all") return true; if(filter==="perm") return c.cat==="perm"; if(filter==="stock") return c.cat==="stock"; if(filter==="other") return c.cat==="other"; return true; });
+  let visible=cards.filter(c=>{ if(c.hidden) return false; if(filter==="all") return true; if(filter==="perm") return c.cat==="perm"; if(filter==="stock") return c.cat==="stock"; if(filter==="score") return c.cat==="score";
+if(filter==="other") return c.cat==="other"; return true; });
   let listEl=document.getElementById("list");
   listEl.className=viewMode==="mosaic"?"mosaic":"";
   let expEl=document.getElementById("expanded");
