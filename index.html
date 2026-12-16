@@ -99,6 +99,14 @@ select{border:1px solid #ccc}
 .visRow span{flex:1}
 .visRow.off{opacity:0.45}
 .visTag{font-size:11px;padding:2px 6px;border-radius:6px;background:#eee}
+.mosaic #expanded .card{height:auto;overflow:visible;padding:14px;margin-bottom:12px}
+.mosaic #expanded .card p{display:block}
+.mosaic #expanded .card .flipBtn{display:block}
+.mosaic #expanded .card .boxes{display:flex}
+.mosaic #expanded .card .eff{display:flex}
+.mosaic #expanded .card button{display:block}
+.mosaic #expanded .card .caseBox{display:flex}
+.mosaic #expanded .card .cardBoxesWrap{display:flex}
 </style>
 </head>
 <body>
@@ -384,15 +392,22 @@ function delCard(ci){ if(confirm("Supprimer définitivement ?")){ cards.splice(c
 function saveFile(){ let blob=new Blob([JSON.stringify(data)],{type:"text/plain"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="feudal-royaume.txt"; a.click(); alert("Fichier téléchargé !"); }
 function loadFile(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ try{ let loaded=JSON.parse(r.result); if(loaded.cards){ data=loaded; cards=data.cards; filter=data.filter||"all"; view=data.view||"list"; showHidden=data.showHidden||false; showDetail=data.showDetail||false; showVis=data.showVis||false; } else { data.cards=loaded; cards=loaded; } saveLocal(); alert("✅ Chargé !"); }catch(err){ alert("Fichier invalide"); } }; r.readAsText(f); }
 document.addEventListener("click", function(e){
-if(view!=="mosaic") return;
-let card=e.target.closest(".mosaic #list .card");
-if(!card) return;
-if(card.classList.contains("open")){
-if(e.target.closest("button") || e.target.closest(".box") || e.target.closest(".caseBox") || e.target.closest("input") || e.target.closest("select")) return;
-}
-if(e.target.closest("button") && !card.classList.contains("open")) return;
-if(e.target.closest(".box") || e.target.closest(".caseBox") || e.target.closest("input")) return;
-card.classList.toggle("open");
+  if(view!=="mosaic") return;
+  // Si on clique déjà dans la carte ouverte au-dessus, on laisse faire les cases / boutons
+  if(e.target.closest("#expanded")) return;
+  let card=e.target.closest(".mosaic #list .card");
+  if(!card) return;
+  if(e.target.closest("button") || e.target.closest(".box") || e.target.closest(".caseBox") || e.target.closest("input") || e.target.closest("select")) return;
+  let expandedEl=document.getElementById("expanded");
+  let title=card.querySelector("h3") ? card.querySelector("h3").innerText : "";
+  // Si c'est déjà celle qui est ouverte, on la referme
+  if(expandedEl.dataset.title===title){ expandedEl.innerHTML=""; expandedEl.dataset.title=""; return; }
+  // Sinon on ferme l'ancienne et on ouvre celle-là au-dessus
+  expandedEl.innerHTML=card.outerHTML;
+  let copy=expandedEl.querySelector(".card");
+  if(copy) copy.classList.add("open");
+  expandedEl.dataset.title=title;
+  expandedEl.scrollIntoView({behavior:"smooth", block:"start"});
 });
 render();
 </script>
