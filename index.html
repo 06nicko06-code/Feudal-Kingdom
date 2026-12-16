@@ -302,8 +302,19 @@ function quickAdd(){
     if(kind==="PHASE"){
       let genName=parts[1];
       if(!genName){ alert("Ligne PHASE incomplète : "+line); return; }
+      // Si tu as choisi "Cartes à score" dans le menu, le score est LOCAL, par case
+      let quickCatVal = document.getElementById('quickCat') ? document.getElementById('quickCat').value : 'auto';
+      let isScore = (quickCatVal === 'score');
       let phases=[];
-      for(let p=0;p<4;p++){ let base=2+p*4; if(!parts[base]) break; let pName=parts[base]; let pDesc=parts[base+1]||""; let pIconsStr=parts[base+2]||""; let pScore=parseInt(parts[base+3])||0; let pIcons=pIconsStr.split(";").map(x=>x.trim()).filter(x=>x!==""); if(pIcons.length===0) pIcons=["⬜","⬜","⬜","⬜"]; phases.push({name:pName, desc:pDesc, icons:pIcons, checked:pIcons.map(()=>false), score:pScore}); }
+      for(let p=0;p<4;p++){ let base=2+p*4; if(!parts[base]) break; let pName=parts[base]; let pDesc=parts[base+1]||""; let pIconsStr=parts[base+2]||""; let pScore=parseInt(parts[base+3])||0; let pIcons=pIconsStr.split(";").map(x=>x.trim()).filter(x=>x!==""); if(pIcons.length===0) pIcons=["⬜","⬜","⬜","⬜"]; 
+        // MODE BOUSSOLE : score fixe par phase
+        // MODE PRISON / Cartes à score : score par case cochée
+        if(isScore){
+          phases.push({name:pName, desc:pDesc, icons:pIcons, checked:pIcons.map(()=>false), score:0, scorePer:pScore});
+        } else {
+          phases.push({name:pName, desc:pDesc, icons:pIcons, checked:pIcons.map(()=>false), score:pScore});
+        }
+      }
       if(phases.length===0){ alert("Ligne PHASE sans phase : "+line); return; }
       let card={id:"phase_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:genName, hidden:false, counted:true, phaseIdx:0, phases:phases, sides:[{name:genName, desc:"Carte à phases", type:"cases", cols:8, icons:[], checked:[]}]};
       cards.push(applyCat(card)); added++; return;
