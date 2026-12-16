@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Feudal Kingdom</title>
 <style>
-body{font-family:system-ui;background:#1a1a2e;color:white;padding:12px;max-width:560px;margin:auto}
+body{font-family:system-ui;background:#1a1a2e;color:white;padding:12px;max-width:900px;margin:auto}
 h1{text-align:center;font-size:20px}
 .top{background:#2a2a4a;padding:10px;border-radius:12px;text-align:center;margin-bottom:12px}
 .legend{background:#fffbe6;color:#222;padding:10px;border-radius:10px;margin-bottom:12px;text-align:center;font-size:13px}
@@ -63,15 +63,42 @@ select{border:1px solid #ccc}
 .viewTabs{display:flex;gap:6px;margin-bottom:10px}
 .viewTab{flex:1;padding:10px;border-radius:10px;background:#2a2a4a;color:white;cursor:pointer;text-align:center;font-weight:bold}
 .viewTab.active{background:#e9c46a;color:#222}
-.viewTabs{display:flex;gap:6px;margin-bottom:10px}
-.viewTab{flex:1;padding:10px;border-radius:10px;background:#2a2a4a;color:white;cursor:pointer;text-align:center;font-weight:bold}
-.viewTab.active{background:#e9c46a;color:#222}
-.mosaic #list{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:stretch}
-.mosaic #list .tile{background:#f8f1d8;color:#222;border-radius:12px;padding:10px;height:150px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;text-align:center;overflow:hidden}
-.mosaic #list .tile h3{font-size:13px;line-height:1.2;margin:0}
-.mosaic #list .tile .tileType{font-size:11px;color:#888}
-.mosaic #list .tile .tileScore{font-size:16px;font-weight:bold}
-#expanded .card{margin-bottom:14px}
+/* MOSAIQUE - 5 par ligne, toutes pareilles, tuile = nom + type + jauge + score */
+.mosaic #list{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:start}
+.mosaic #list .card{height:160px;overflow:hidden;cursor:pointer;padding:10px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:0}
+.mosaic #list .card h3{font-size:13px;line-height:1.2}
+.mosaic #list .card p{display:none}
+.mosaic #list .card .flipBtn{display:none}
+.mosaic #list .card .boxes{display:none}
+.mosaic #list .card .eff{display:none}
+.mosaic #list .card button{display:none}
+.mosaic #list .card .caseBox{display:none}
+.mosaic #list .card .cardBoxesWrap{display:none}
+.mosaic #list .card.open{height:auto;overflow:visible;grid-column:span 5;padding:14px}
+.mosaic #list .card.open p{display:block}
+.mosaic #list .card.open .flipBtn{display:block}
+.mosaic #list .card.open .boxes{display:flex}
+.mosaic #list .card.open .eff{display:flex}
+.mosaic #list .card.open button{display:block}
+.mosaic #list .card.open .caseBox{display:flex}
+.mosaic #list .card.open .cardBoxesWrap{display:flex}
+.quick{background:#fffbe6;color:#222;padding:12px;border-radius:12px;margin-top:12px;border:3px dashed #e9c46a}
+.quick textarea{min-height:110px;border:1px solid #ccc;font-size:14px}
+.hideBtn{background:#666;color:white}
+.showBtn{background:#2a9d8f;color:white}
+.detailBox{background:white;color:#222;border-radius:10px;padding:10px;margin-top:10px;text-align:left;font-size:13px}
+.detailRow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee}
+.detailRow input{width:22px;height:22px;flex-shrink:0;margin:0}
+.detailRow span{flex:1}
+.detailRow b{font-size:14px}
+.detailRow.off{opacity:0.45}
+.maxBox{background:#ffe8e8;border:2px solid #e76f51;border-radius:10px;padding:10px;text-align:center;font-weight:bold;color:#a33;margin:10px 0}
+.visBox{background:white;color:#222;border-radius:10px;padding:10px;margin-top:10px;text-align:left;font-size:13px;max-height:300px;overflow-y:auto}
+.visRow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee}
+.visRow input{width:22px;height:22px;flex-shrink:0;margin:0}
+.visRow span{flex:1}
+.visRow.off{opacity:0.45}
+.visTag{font-size:11px;padding:2px 6px;border-radius:6px;background:#eee}
 </style>
 </head>
 <body>
@@ -98,7 +125,7 @@ select{border:1px solid #ccc}
 <button class="save" onclick="saveFile()">💾 SAUVEGARDER EN FICHIER</button>
 <label class="load">📂 CHARGER MON FICHIER<input type="file" accept=".txt,.json" style="display:none" onchange="loadFile(event)"></label>
 <div class="tabs"><div class="tab active" id="tabAll" onclick="setFilter('all')">Tout</div><div class="tab" id="tabPerm" onclick="setFilter('perm')">Permanentes</div><div class="tab" id="tabStock" onclick="setFilter('stock')">Stocks</div><div class="tab" id="tabScore" onclick="setFilter('score')">Cartes à score</div><div class="tab" id="tabOther" onclick="setFilter('other')">Autres</div></div>
-<div class="viewTabs"><div class="viewTab active" id="viewList" onclick="setView('list')">📜 Liste - 1 par ligne</div><div class="viewTab" id="viewMosaic" onclick="setView('mosaic')">🔲 Mosaïque - 3 par ligne</div></div>
+<div class="viewTabs"><div class="viewTab active" id="viewList" onclick="setView('list')">📜 Liste - 1 par ligne</div><div class="viewTab" id="viewMosaic" onclick="setView('mosaic')">🔲 Mosaïque - 5 par ligne</div></div>
 <div id="expanded"></div>
 <div id="list"></div>
 <div class="quick">
@@ -112,8 +139,7 @@ select{border:1px solid #ccc}
 <b>TRACK</b> | Nom | Description | Unité | MAX | Pas | Coût | Objectifs | Textes ; | Nom verso | MAX verso | Score verso | Objectifs verso | Textes verso ;<br>
 <b>LOCAL</b> | Nom | Description | Cases ; | Points par coche | Base
 </div>
-</div>
-<script>
+</div><script>
 const EXTENSIONS = ["— Pas encore choisi —","Piliers - Peste Noire","Piliers - Invasion","Piliers - Revanche de la Nature","Exploration","Adventures","Marchands","Forêts des Brigands","Ambitions","Terres Lointaines 1","Terres Lointaines 2"];
 function buildChain(){ let c=[]; c.push({type:"circle", label:"Feudal Kingdom", ext:"Feudal Kingdom", done:false, locked:true, manualScore:""}); for(let i=1;i<=10;i++){ c.push({type:"square", label:"Purge "+i, done:false, manualScore:""}); c.push({type:"circle", label:"— Pas encore choisi —", ext:"— Pas encore choisi —", done:false, locked:false, autoTL:false, manualScore:""}); } return c; }
 let data = JSON.parse(localStorage.getItem("fk_v11")||"null");
@@ -152,16 +178,6 @@ function saveLocal(){ data.cards=cards; data.filter=filter; data.view=view; data
 function saveKingdom(){ data.kingdomName=document.getElementById("kingdomName").value; saveLocal(); }
 function setFilter(f){ filter=f; saveLocal(); }
 function setView(v){ view=v; data.view=v; saveLocal(); }
-  let expanded=-1;
-function toggleExpand(ci){ expanded=(expanded===ci?-1:ci); render(); }
-function getTileInfo(c){
-  let s=c.sides[c.side||0]; if(!s) return {pct:0, score:0};
-  if(c.local){ let done=c.local.checked.filter(Boolean).length; return {pct:Math.round(done/c.local.icons.length*100)||0, score:c.local.base+done*c.local.per}; }
-  if(s.type==="cases"){ let done=s.checked.filter(Boolean).length; let pct=s.icons.length?Math.round(done/s.icons.length*100):0; let sc=s.baseScore? s.baseScore+done : done; return {pct:pct, score:sc}; }
-  if(s.type==="track"){ let pct=s.max?Math.min(100,Math.round(s.total/s.max*100)):0; return {pct:pct, score:s.fixedScore||0}; }
-  if(s.type==="score"){ let max=-1; s.checked.forEach((v,i)=>{ if(v) max=i; }); let sc=max>=0? s.base+(s.scores[max]||0):s.base; if(s.scores && s.scores.every(v=>v===0)) sc=0; let pct=s.scores.length?Math.round(s.checked.filter(Boolean).length/s.scores.length*100):0; return {pct:pct, score:sc}; }
-  return {pct:0, score:0};
-}
 function toggleHide(ci){ cards[ci].hidden=!cards[ci].hidden; saveLocal(); }
 function toggleDetail(){ showDetail=!showDetail; saveLocal(); }
 function toggleVis(){ showVis=!showVis; saveLocal(); }
@@ -255,6 +271,14 @@ if(show){ details.push({ci:ci, name:s.name, score:sc, counted:c.counted!==false}
 });
 return {permTotal, details, grandTotal:permTotal};
 }
+function getTileInfo(c){
+let s=c.sides[c.side||0]; if(!s) return {pct:0, score:0};
+if(c.local){ let done=c.local.checked.filter(Boolean).length; return {pct:c.local.icons.length?Math.round(done/c.local.icons.length*100):0, score:c.local.base+done*c.local.per}; }
+if(s.type==="cases"){ let done=s.checked.filter(Boolean).length; return {pct:s.icons.length?Math.round(done/s.icons.length*100):0, score:s.baseScore? s.baseScore+done : done}; }
+if(s.type==="track"){ return {pct:s.max?Math.min(100,Math.round(s.total/s.max*100)):0, score:s.fixedScore||0}; }
+if(s.type==="score"){ let max=-1; s.checked.forEach((v,i)=>{ if(v) max=i; }); let sc=max>=0? s.base+(s.scores[max]||0):s.base; if(s.scores && s.scores.every(v=>v===0)) sc=0; return {pct:s.scores.length?Math.round(s.checked.filter(Boolean).length/s.scores.length*100):0, score:sc}; }
+return {pct:0, score:0};
+}
 function render(){
 document.body.classList.toggle("mosaic", view==="mosaic");
 let vl=document.getElementById("viewList"); if(vl) vl.className="viewTab"+(view==="list"?" active":"");
@@ -294,32 +318,7 @@ let doneScores=data.chain.filter(n=>n.type==="circle" && n.done).length; let don
 document.getElementById("chainDetail").innerHTML=`✅ Scores cochés : <b>${doneScores} / 11</b> | 🗑️ Purges : <b>${donePurges} / 10</b> | Total Permanentes : <b>${calc.grandTotal}</b>`;
 document.getElementById("purgeList").innerHTML=data.purgeList.map((p,i)=>`<div class="purgeItem"><input type="checkbox" ${p.done?"checked":""} onchange="togglePurgeItem(${i})"><span style="${p.done?"text-decoration:line-through;opacity:0.6":""}">${p.name}</span><button onclick="delPurge(${i})" style="width:36px;background:#e76f51;color:white;padding:4px">✕</button></div>`).join("");
 let visible=cards.filter(c=>{ if(c.hidden) return false; if(filter==="all") return true; if(filter==="perm") return c.cat==="perm"; if(filter==="stock") return c.cat==="stock"; if(filter==="score") return c.cat==="score"; if(filter==="other") return c.cat==="other"; return true; });
-if(view==="mosaic"){
-  let expHtml="";
-  if(expanded>=0 && cards[expanded] && !cards[expanded].hidden){
-    let c=cards[expanded]; let ci=expanded;
-    expHtml=`<div style="background:#e9c46a;color:#222;padding:8px;border-radius:10px;text-align:center;font-weight:bold;margin-bottom:10px;cursor:pointer" onclick="toggleExpand(${ci})">⬆️ Refermer ${c.sides[c.side||0].name} - Cliquer pour refermer</div>`;
-  }
-  document.getElementById("expanded").innerHTML=expHtml;
-  if(visible.length===0){ document.getElementById("list").innerHTML=`<div style="text-align:center;color:#aaa;padding:12px">Aucune carte.</div>`; return; }
-  document.getElementById("list").innerHTML=visible.map((c)=>{
-    let ci=cards.indexOf(c); let s=c.sides[c.side||0]; let info=getTileInfo(c);
-    let catLabel=c.cat==="perm"?"Permanente":c.cat==="stock"?"📦 Stock":c.cat==="score"?"⭐ Cartes à score":"🃏 Autre";
-    let isOpen=expanded===ci;
-    return `<div class="tile" style="${isOpen?"outline:3px solid #e9c46a":""}" onclick="toggleExpand(${ci})"><div><div class="tileType">${catLabel}</div><h3>${s.name}</h3></div><div><div class="bar"><div class="barFill" style="width:${info.pct}%"></div></div><div style="font-size:12px">${info.pct}% rempli</div><div class="tileScore">Score : ${info.score}</div><div style="font-size:11px;color:#7209b7;margin-top:4px">${isOpen?"👆 Ouverte en grand ↑":"👆 Cliquer pour ouvrir"}</div></div></div>`;
-  }).join("");
-  if(expanded>=0 && cards[expanded] && !cards[expanded].hidden){
-    // On affiche la carte complète en grand, en réutilisant le rendu liste pour cette seule carte
-    let savedView=view; view="list"; let savedFilter=filter; filter="all";
-    let oldList=document.getElementById("list").innerHTML;
-    // On va juste déclencher un rendu complet en liste dans #expanded via un tour simple
-    view=savedView; filter=savedFilter;
-  }
-  return;
-} else {
-  document.getElementById("expanded").innerHTML="";
-}
-  if(visible.length===0) document.getElementById("list").innerHTML=`<div style="text-align:center;color:#aaa;padding:12px">Aucune carte dans cette catégorie.</div>`;
+if(visible.length===0) document.getElementById("list").innerHTML=`<div style="text-align:center;color:#aaa;padding:12px">Aucune carte dans cette catégorie.</div>`;
 else document.getElementById("list").innerHTML=visible.map((c)=>{
 let ci=cards.indexOf(c); if(!c.sides) return "";
 let hasFlip=c.sides.length>1 && c.sides[1].name!==c.sides[0].name+" (verso)";
@@ -329,33 +328,33 @@ let sideLabel=c.sides.length>1 ? (c.side==0?"RECTO":"VERSO")+" - " : "";
 let catLabel=c.cat==="perm"?"Permanente":c.cat==="stock"?"📦 Stock":c.cat==="score"?"⭐ Cartes à score":"🃏 Autre";
 let hideBtn=`<button class="${c.hidden?"showBtn":"hideBtn"}" onclick="toggleHide(${ci})">${c.hidden?"↩️ Ré-afficher":"👁️ Masquer"}</button>`;
 let hiddenLabel=c.hidden?`<div style="background:#666;color:white;font-size:12px;text-align:center;padding:4px;border-radius:6px;margin-bottom:6px">👁️ CARTE MASQUÉE</div>`:"";
+let info=getTileInfo(c);
+let tileHead=`<div><div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3></div><div><div class="bar"><div class="barFill" style="width:${info.pct}%"></div></div><div style="font-size:12px;text-align:center">${info.pct}% rempli</div><div class="score" style="text-align:center">Score : ${info.score}</div><div style="font-size:11px;text-align:center;color:#7209b7">👆 Cliquer pour ouvrir</div></div>`;
 if(c.local){
 let done=c.local.checked.filter(Boolean).length; let sc=c.local.base + done * c.local.per;
-let pct=c.local.icons.length?Math.round(done/c.local.icons.length*100):0;
 let boxes=c.local.icons.map((ic,idx)=>`<div class="caseBox ${c.local.checked[idx]?"done":""}" onclick="toggleLocal(${ci},${idx})">${c.local.checked[idx]?"✓":ic}</div>`).join("");
-return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div class="bar"><div class="barFill" style="width:${pct}%"></div></div><div style="font-size:13px;text-align:center;margin-top:8px">${done} / ${c.local.icons.length} - ${pct}% - Score local : <b>${sc}</b></div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
+return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}${tileHead}<div class="cardBoxesWrap" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${done} / ${c.local.icons.length} - Score local : <b>${sc}</b></div><p>${s.desc}</p>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
 }
 if(s.type==="cases"){
 let icons=s.icons||[]; let boxes=icons.map((ic,idx)=>`<div class="caseBox ${s.checked[idx]?"done":""}" onclick="toggleCase(${ci},${idx})">${s.checked[idx]?"✓":ic}</div>`).join("");
-let doneCount=s.checked.filter(Boolean).length; let pct=icons.length?Math.round(doneCount/icons.length*100):0;
+let doneCount=s.checked.filter(Boolean).length;
 let baseTxt=s.baseScore?`<div style="font-size:13px;text-align:center;margin-top:4px">Score : ${s.baseScore} + ${doneCount} = <b>${s.baseScore+doneCount}</b></div>`:"";
-return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div class="bar"><div class="barFill" style="width:${pct}%"></div></div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${icons.length} - ${pct}%</div>${baseTxt}${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
+return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}${tileHead}<div class="cardBoxesWrap" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${icons.length} cases</div>${baseTxt}<p>${s.desc}</p>${flipHtml}${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
 }
 if(s.type==="track"){
 let unit=s.unit||""; let max=s.max; let isFull=max!==null && max!==undefined && max!=="" && s.total>=max; let pct=max?Math.min(100, Math.round(s.total/max*100)):0;
-let cochesHtml=""; if(max && max<=20){ cochesHtml=`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0">`; for(let k=0;k<max;k++){ cochesHtml+=`<div class="caseBox ${k < s.total ? "done":""}" onclick="setTotal(${ci},${k+1})">${k < s.total ? "⚔️" : "○"}</div>`; } cochesHtml+=`</div>`; } else if(max){ cochesHtml=`<div class="bar"><div class="barFill ${isFull?"full":""}" style="width:${pct}%"></div></div><div style="font-size:13px;text-align:center">${s.total} / ${max} ${unit} - ${pct}%</div>`; }
+let cochesHtml=""; if(max && max<=20){ cochesHtml=`<div class="cardBoxesWrap" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0">`; for(let k=0;k<max;k++){ cochesHtml+=`<div class="caseBox ${k < s.total ? "done":""}" onclick="setTotal(${ci},${k+1})">${k < s.total ? "⚔️" : "○"}</div>`; } cochesHtml+=`</div>`; } else if(max){ cochesHtml=`<div style="font-size:13px;text-align:center">${s.total} / ${max} ${unit}</div>`; }
 let stepBtns=`<button class="mini" style="background:#2a9d8f;color:white" ${isFull?"disabled":""} onclick="addBarrel(${ci},1)">+1</button><button class="mini" style="background:#e9c46a" ${isFull?"disabled":""} onclick="addBarrel(${ci},5)">+5</button>`; if((s.step||[]).includes(2)) stepBtns+=`<button class="mini" style="background:#f4a261;color:white" ${isFull?"disabled":""} onclick="addBarrel(${ci},2)">+2</button>`;
 let effHtml=(s.effects||[]).map((e,ei)=>{ let unlocked=s.total>=e.need; return `<div class="eff ${unlocked?"unlocked":""} ${e.used?"used":""}"><input type="checkbox" ${e.used?"checked":""} ${!unlocked?"disabled":""} onchange="toggleUsed(${ci},${ei})" style="width:22px;height:22px"><div><b>${e.need} ${unit} :</b> ${e.text}</div></div>`; }).join("");
 let maxBox=isFull?`<div class="maxBox">🏆 MAX atteint (${max}) ! Mets la carte sur son verso.</div>`:"";
 let fixedTxt=s.fixedScore>0?`<div style="text-align:center;font-weight:bold;color:#7209b7;margin:6px 0">⭐ Score fixe : ${s.fixedScore}</div>`:"";
-return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}${fixedTxt}<div style="font-size:20px;font-weight:bold;text-align:center;margin:8px 0">${s.total} ${unit} ${max?` / ${max}`:""}</div>${cochesHtml}<div style="display:flex;gap:6px"><button class="mini" style="background:#ddd" onclick="addBarrel(${ci},-1)">-1</button>${stepBtns}</div><div style="display:flex;gap:6px"><button class="mini" style="background:#ddd" onclick="resetSide(${ci})">↩ 0</button></div>${maxBox}${effHtml}${hideBtn}<button onclick="delCard(${ci})" style="background:#e76f51;color:white;margin-top:8px">🗑 Supprimer</button></div>`;
+return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}${tileHead}<p>${s.desc}</p>${flipHtml}${fixedTxt}<div style="font-size:20px;font-weight:bold;text-align:center;margin:8px 0">${s.total} ${unit} ${max?` / ${max}`:""}</div>${cochesHtml}<div style="display:flex;gap:6px"><button class="mini" style="background:#ddd" onclick="addBarrel(${ci},-1)">-1</button>${stepBtns}</div><div style="display:flex;gap:6px"><button class="mini" style="background:#ddd" onclick="resetSide(${ci})">↩ 0</button></div>${maxBox}${effHtml}${hideBtn}<button onclick="delCard(${ci})" style="background:#e76f51;color:white;margin-top:8px">🗑 Supprimer</button></div>`;
 } else {
 let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; }); let checkedVal=maxChecked>=0?s.scores[maxChecked]:0; let score=maxChecked>=0?s.base+checkedVal:s.base; if(s.scores && s.scores.every(v=>v===0)) score=0;
-let pct=s.scores.length?Math.round(s.checked.filter(Boolean).length/s.scores.length*100):0;
 let boxes=s.scores.map((sc,idx)=>`<div class="box ${s.checked[idx]?"done":""}" onclick="togglePalier(${ci},${idx})"><small>${s.costs[idx]||""} ${s.icon||""}</small>${sc}${s.checked[idx]?" ✓":""}</div>`).join("");
 let unlockHtml=""; if(s.unlock){ unlockHtml=`<div class="box unlock ${s.unlock.checked?"done":""}" onclick="toggleUnlock(${ci})" style="width:100%"><small>${s.unlock.cost} ${s.icon} - DÉBLOQUE</small>➡️ Carte 135 ${s.unlock.checked?" ✓ DÉBLOQUÉE":""}</div>`; }
 let scoreText=s.base?`Score : ${s.base} + ${checkedVal} = ${score}`:`Score actuel : ${score}`; if(s.scores && s.scores.every(v=>v===0)) scoreText=`Progression : ${s.checked.filter(Boolean).length} / ${s.scores.length}`;
-return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div class="boxes">${boxes}</div>${unlockHtml}<div class="bar"><div class="barFill" style="width:${pct}%"></div></div><div style="font-size:12px;text-align:center">${pct}% rempli</div><div class="score" style="margin-top:8px">${scoreText}</div>${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
+return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}${tileHead}<p>${s.desc}</p>${flipHtml}<div class="boxes">${boxes}</div>${unlockHtml}<div class="score" style="margin-top:8px">${scoreText}</div>${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
 }
 }).join("");
 }
@@ -384,6 +383,17 @@ function toggleUsed(ci,ei){ let s=cards[ci].sides[cards[ci].side||0]; s.effects[
 function delCard(ci){ if(confirm("Supprimer définitivement ?")){ cards.splice(ci,1); saveLocal(); } }
 function saveFile(){ let blob=new Blob([JSON.stringify(data)],{type:"text/plain"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="feudal-royaume.txt"; a.click(); alert("Fichier téléchargé !"); }
 function loadFile(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ try{ let loaded=JSON.parse(r.result); if(loaded.cards){ data=loaded; cards=data.cards; filter=data.filter||"all"; view=data.view||"list"; showHidden=data.showHidden||false; showDetail=data.showDetail||false; showVis=data.showVis||false; } else { data.cards=loaded; cards=loaded; } saveLocal(); alert("✅ Chargé !"); }catch(err){ alert("Fichier invalide"); } }; r.readAsText(f); }
+document.addEventListener("click", function(e){
+if(view!=="mosaic") return;
+let card=e.target.closest(".mosaic #list .card");
+if(!card) return;
+if(card.classList.contains("open")){
+if(e.target.closest("button") || e.target.closest(".box") || e.target.closest(".caseBox") || e.target.closest("input") || e.target.closest("select")) return;
+}
+if(e.target.closest("button") && !card.classList.contains("open")) return;
+if(e.target.closest(".box") || e.target.closest(".caseBox") || e.target.closest("input")) return;
+card.classList.toggle("open");
+});
 render();
 </script>
 </body>
