@@ -150,7 +150,7 @@ select{border:1px solid #ccc}
 </div><script>
 const EXTENSIONS = ["— Pas encore choisi —","Piliers - Peste Noire","Piliers - Invasion","Piliers - Revanche de la Nature","Exploration","Adventures","Marchands","Forêts des Brigands","Ambitions","Terres Lointaines 1","Terres Lointaines 2"];
 function buildChain(){ let c=[]; c.push({type:"circle", label:"Feudal Kingdom", ext:"Feudal Kingdom", done:false, locked:true, manualScore:""}); for(let i=1;i<=10;i++){ c.push({type:"square", label:"Purge "+i, done:false, manualScore:""}); c.push({type:"circle", label:"— Pas encore choisi —", ext:"— Pas encore choisi —", done:false, locked:false, autoTL:false, manualScore:""}); } return c; }
-let data = JSON.parse(localStorage.getItem("fk_v11")||"null");
+let data = JSON.parse(localStorage.getItem("fk_v12")||"null");
 if(!data){ data={ kingdomName:"", manual:0, chain:buildChain(), purgeList:[], cards:null, filter:"all", view:"list", showHidden:false, showDetail:false, showVis:false }; }
 if(data.showHidden===undefined) data.showHidden=false;
 if(data.showDetail===undefined) data.showDetail=false;
@@ -369,7 +369,7 @@ function togglePurgeItem(i){ data.purgeList[i].done=!data.purgeList[i].done; sav
 function delPurge(i){ data.purgeList.splice(i,1); saveLocal(); }
 function saveLocalNoRender(){
   data.cards=cards; data.filter=filter; data.view=view; data.showHidden=showHidden; data.showDetail=showDetail; data.showVis=showVis;
-  localStorage.setItem("fk_v11", JSON.stringify(data));
+  localStorage.setItem("fk_v12", JSON.stringify(data));
   document.getElementById("status").innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString();
 }
 function flip(ci){ cards[ci].side=cards[ci].side==0?1:0; saveLocal(); }
