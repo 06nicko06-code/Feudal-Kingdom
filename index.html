@@ -63,6 +63,14 @@
   .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
   .tab{flex:1;padding:10px;border-radius:10px;background:#2a2a4a;color:white;cursor:pointer;text-align:center;font-weight:bold}
   .tab.active{background:#2a9d8f}
+  .viewTabs{display:flex;gap:6px;margin-bottom:10px}
+  .viewTab{flex:1;padding:10px;border-radius:10px;background:#2a2a4a;color:white;cursor:pointer;text-align:center;font-weight:bold}
+  .viewTab.active{background:#e9c46a;color:#222}
+  .mosaic #list{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .mosaic #list .card{padding:8px;margin-bottom:0;font-size:12px}
+  .mosaic #list .card h3{font-size:13px}
+  .mosaic #list .card p{display:none}
+  .mosaic #list .card .boxes{transform:scale(0.85);transform-origin:top left}
   .quick{background:#fffbe6;color:#222;padding:12px;border-radius:12px;margin-top:12px;border:3px dashed #e9c46a}
   .quick textarea{min-height:110px;border:1px solid #ccc;font-size:14px}
   .hideBtn{background:#666;color:white}
@@ -108,6 +116,8 @@
 <button class="save" onclick="saveFile()">💾 SAUVEGARDER EN FICHIER</button>
 <label class="load">📂 CHARGER MON FICHIER<input type="file" accept=".txt,.json" style="display:none" onchange="loadFile(event)"></label>
 <div class="tabs"><div class="tab active" id="tabAll" onclick="setFilter('all')">Tout</div><div class="tab" id="tabPerm" onclick="setFilter('perm')">Permanentes</div><div class="tab" id="tabStock" onclick="setFilter('stock')">Stocks</div><div class="tab" id="tabScore" onclick="setFilter('score')">Cartes à score</div><div class="tab" id="tabOther" onclick="setFilter('other')">Autres</div></div>
+<div class="viewTabs"><div class="viewTab active" id="viewList" onclick="setView('list')">📜 Liste - 1 par ligne</div><div class="viewTab" id="viewMosaic" onclick="setView('mosaic')">🔲 Mosaïque - 5 par ligne</div></div>
+<div id="expanded"></div>
 <div id="list"></div>
 
 <div class="quick">
@@ -129,9 +139,9 @@ const EXTENSIONS = ["— Pas encore choisi —","Piliers - Peste Noire","Piliers
 function buildChain(){ let c=[]; c.push({type:"circle", label:"Feudal Kingdom", ext:"Feudal Kingdom", done:false, locked:true, manualScore:""}); for(let i=1;i<=10;i++){ c.push({type:"square", label:"Purge "+i, done:false, manualScore:""}); c.push({type:"circle", label:"— Pas encore choisi —", ext:"— Pas encore choisi —", done:false, locked:false, autoTL:false, manualScore:""}); } return c; }
 let data = JSON.parse(localStorage.getItem("fk_v11")||"null");
 if(!data){
-  let old=null; try{ old=JSON.parse(localStorage.getItem("fk_v9")||"null"); }catch(e){}
-  if(old && old.chain) data={ kingdomName:old.kingdomName||"", manual:old.manual||0, chain:old.chain, purgeList:old.purgeList||[], cards:old.cards||null, filter:"all", showHidden:false, showDetail:false, showVis:false };
-  else data={ kingdomName:"", manual:0, chain:buildChain(), purgeList:[], cards:null, filter:"all", showHidden:false, showDetail:false, showVis:false };
+  let old=null; try{ old=JSON.parse(localStorage.getItem("fk_v10")||"null"); }catch(e){}
+  if(old && old.chain) data={ kingdomName:old.kingdomName||"", manual:old.manual||0, chain:old.chain, purgeList:old.purgeList||[], cards:old.cards||null, filter:"all", view:"list", showHidden:false, showDetail:false, showVis:false };
+  else data={ kingdomName:"", manual:0, chain:buildChain(), purgeList:[], cards:null, filter:"all", view:"list", showHidden:false, showDetail:false, showVis:false };
 }
 if(data.showHidden===undefined) data.showHidden=false;
 if(data.showDetail===undefined) data.showDetail=false;
@@ -140,6 +150,7 @@ if(!data.chain || data.chain.length!==21){ let nc=buildChain(); (data.chain||[])
 data.chain.forEach(n=>{ if(n.manualScore===undefined) n.manualScore=""; });
 data.chain[0].label="Feudal Kingdom"; data.chain[0].ext="Feudal Kingdom"; data.chain[0].locked=true;
 let filter=data.filter||"all";
+let view=data.view||"list";
 let showHidden=data.showHidden||false;
 let showDetail=data.showDetail||false;
 let showVis=data.showVis||false;
@@ -163,7 +174,7 @@ function getDefaults(){
 }
 let cards=data.cards;
 if(!cards){
-  let old=null; try{ old=JSON.parse(localStorage.getItem("fk_v9")||"null"); if(old && old.cards) old=old.cards; }catch(e){}
+  let old=null; try{ old=JSON.parse(localStorage.getItem("fk_v10")||"null"); if(old && old.cards) old=old.cards; }catch(e){}
   if(old && Array.isArray(old)){
     old.forEach(c=>{ c.sides.forEach(s=>{ if(s.type==="variable"){ s.type="cases"; s.icons=s.gains||s.costs||[]; s.cols=8; } }); });
     cards=old;
@@ -181,9 +192,10 @@ if(ex){
 let bb=cards.find(c=>c.id==="bouffon");
 if(bb){ let s=bb.sides[0]; if(s.icons && s.icons[3]==="🪙🛢️"){ s.icons=["🪙🪙","🪙🪙","🪙🪙","🪙🪵","🪙🪵","🪙🪵","🛢️🛢️","🛢️🛢️"]; } }
 
-function saveLocal(){ data.cards=cards; data.filter=filter; data.showHidden=showHidden; data.showDetail=showDetail; data.showVis=showVis; localStorage.setItem("fk_v10", JSON.stringify(data)); document.getElementById("status").innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString(); render(); }
+function saveLocal(){ data.cards=cards; data.filter=filter; data.view=view; data.showHidden=showHidden; data.showDetail=showDetail; data.showVis=showVis; localStorage.setItem("fk_v11", JSON.stringify(data)); document.getElementById("status").innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString(); render(); }
 function saveKingdom(){ data.kingdomName=document.getElementById("kingdomName").value; saveLocal(); }
 function setFilter(f){ filter=f; saveLocal(); }
+function setView(v){ view=v; data.view=v; saveLocal(); }
 function toggleShowHidden(){ showHidden=!showHidden; saveLocal(); }
 function toggleHide(ci){ cards[ci].hidden=!cards[ci].hidden; saveLocal(); }
 function toggleDetail(){ showDetail=!showDetail; saveLocal(); }
@@ -305,6 +317,9 @@ function calcScores(){
 }
 
 function render(){
+  document.body.classList.toggle("mosaic", view==="mosaic");
+  let vl=document.getElementById("viewList"); if(vl) vl.className="viewTab"+(view==="list"?" active":"");
+  let vm=document.getElementById("viewMosaic"); if(vm) vm.className="viewTab"+(view==="mosaic"?" active":"");
   document.getElementById("kingdomName").value=data.kingdomName||"";
   ["all","perm","stock","score","other"].forEach(f=>{ let el=document.getElementById(f==="all"?"tabAll":f==="perm"?"tabPerm":f==="stock"?"tabStock":f==="score"?"tabScore":"tabOther"); if(el) el.className="tab"+(filter===f?" active":""); });
   let hiddenCount=cards.filter(c=>c.hidden).length;
@@ -442,7 +457,7 @@ function addBarrel(ci,n){
 function toggleUsed(ci,ei){ let s=cards[ci].sides[cards[ci].side||0]; s.effects[ei].used=!s.effects[ei].used; saveLocal(); }
 function delCard(ci){ if(confirm("Supprimer définitivement cette carte ?")){ cards.splice(ci,1); saveLocal(); } }
 function saveFile(){ let blob=new Blob([JSON.stringify(data)],{type:"text/plain"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="feudal-royaume.txt"; a.click(); alert("Fichier feudal-royaume.txt téléchargé !"); }
-function loadFile(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ try{ let loaded=JSON.parse(r.result); if(loaded.cards){ data=loaded; cards=data.cards; filter=data.filter||"all"; showHidden=data.showHidden||false; showDetail=data.showDetail||false; showVis=data.showVis||false; if(data.chain){ data.chain[0].label="Feudal Kingdom"; data.chain[0].ext="Feudal Kingdom"; data.chain[0].locked=true; } } else { data.cards=loaded; cards=loaded; } saveLocal(); alert("✅ Chargé sans effacer !"); }catch(err){ alert("Fichier invalide"); } }; r.readAsText(f); }
+function loadFile(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ try{ let loaded=JSON.parse(r.result); if(loaded.cards){ data=loaded; cards=data.cards; filter=data.filter||"all"; view=data.view||"list"; showHidden=data.showHidden||false; showDetail=data.showDetail||false; showVis=data.showVis||false; if(data.chain){ data.chain[0].label="Feudal Kingdom"; data.chain[0].ext="Feudal Kingdom"; data.chain[0].locked=true; } } else { data.cards=loaded; cards=loaded; } saveLocal(); alert("✅ Chargé sans effacer !"); }catch(err){ alert("Fichier invalide"); } }; r.readAsText(f); }
 render();
 </script>
 </body>
