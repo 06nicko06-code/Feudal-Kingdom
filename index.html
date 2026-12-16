@@ -2,190 +2,472 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cartes - Mosaïque 5x3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feudal Kingdom - Code Complet Final + TRACKSCORE</title>
 <style>
-*{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f3f1ea;color:#222}
-header{position:sticky;top:0;background:#1e2a32;color:#fff;padding:12px 16px;z-index:10}
-header h1{margin:0 0 8px;font-size:18px}
-.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.global{background:#ffd95e;color:#111;padding:8px 12px;border-radius:999px;font-weight:800}
-button{cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:999px;padding:8px 12px;font-weight:600}
-button.active{background:#111;color:#fff}
-select,input{padding:8px;border:1px solid #ccc;border-radius:10px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 0}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:12px 16px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:550px){.grid{grid-template-columns:repeat(2,1fr)}}
-.tile{background:#fff;border:2px solid #ddd;border-radius:14px;padding:10px;cursor:pointer;text-align:left}
-.tile.open{border-color:#111;box-shadow:0 6px 18px rgba(0,0,0,.15)}
-.tile h3{margin:0 0 4px;font-size:15px}
-.badge{display:inline-block;font-size:11px;background:#eee;border-radius:999px;padding:3px 8px;margin-bottom:6px}
-.bar{height:10px;background:#eee;border-radius:999px;overflow:hidden}
-.bar i{display:block;height:100%;background:#2e9e6b;width:0%}
-.meta{display:flex;justify-content:space-between;font-size:12px;margin-top:6px;color:#555}
-.detail{display:none;padding:10px 0 2px;border-top:1px dashed #ccc;margin-top:8px}
-.tile.open .detail{display:block}
-.checks{display:flex;flex-wrap:wrap;gap:6px}
-.chk{border:1px solid #bbb;border-radius:10px;padding:6px 8px;cursor:pointer;background:#fafafa;font-size:13px}
-.chk.on{background:#c9f2d8;border-color:#2e9e6b}
-.stockbox{display:flex;gap:8px;align-items:center}
-.stockbox button{width:32px;height:32px;border-radius:50%;font-size:18px}
-.glory{display:flex;gap:8px;flex-wrap:wrap}
-.circle{width:52px;height:52px;border-radius:50%;border:3px solid #e0a800;background:#fff6c9;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer}
-.circle input{width:44px;border:none;background:transparent;text-align:center;font-weight:900;font-size:16px;outline:none}
-.local{font-weight:800;color:#7a5200}
-details{padding:0 16px 16px}
-details summary{cursor:pointer;font-weight:700}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.row label{display:flex;gap:6px;align-items:center;background:#fff;border:1px solid #ddd;border-radius:999px;padding:6px 10px;font-size:13px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:50}
-.modal.show{display:flex}
-.card{background:#fff;padding:18px;border-radius:16px;width:min(420px,92vw)}
-.card h2{margin:0 0 10px}
-.card label{display:block;margin:8px 0 2px;font-size:13px;font-weight:700}
-.card input,.card select,.card textarea{width:100%}
+  body{font-family:system-ui;background:#1a1a2e;color:white;padding:12px;max-width:1100px;margin:auto}
+  h1{text-align:center;font-size:20px}
+  .top{background:#2a2a4a;padding:10px;border-radius:12px;text-align:center;margin-bottom:12px}
+  .legend{background:#fffbe6;color:#222;padding:10px;border-radius:10px;margin-bottom:12px;text-align:center;font-size:13px}
+  .legend span{display:inline-block;margin:2px 6px}
+  .kingdom{background:#f8f1d8;color:#222;padding:14px;border-radius:14px;margin-bottom:14px;text-align:center;max-width:560px;margin-left:auto;margin-right:auto}
+  .kingdom input{text-align:center;font-size:18px;font-weight:bold;background:transparent;border:0;border-bottom:2px dashed #888;width:100%;padding:8px}
+  .chain{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:flex-start;margin:12px 0}
+  .node{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;width:60px}
+  .node .shape{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid #888;background:white}
+  .node.circle .shape{border-radius:50%;border-color:#b48a00}
+  .node.circle.done .shape{background:#ffd700}
+  .node.circle.locked .shape{border-color:#2a9d8f;border-width:3px}
+  .node.circle.tl .shape{border-color:#7209b7;border-width:3px;background:#f3e8ff}
+  .node.square .shape{border-radius:6px}
+  .node.square.done .shape{background:#e76f51;color:white;border-color:#e76f51}
+  .node small{font-size:9px;color:#333;text-align:center;line-height:1.15;min-height:28px}
+  .node .manualInput{width:100%;font-size:12px;font-weight:bold;text-align:center;padding:4px;border:1px solid #ccc;border-radius:6px;background:white;margin-top:2px}
+  .node .manualInput.has{border-color:#2a9d8f;background:#e6fffa;color:#2a9d8f}
+  .arrow{color:#888;font-weight:bold;margin-top:12px}
+  .chooseBox{background:white;border-radius:10px;padding:10px;margin-top:10px;text-align:left}
+  .chooseRow{display:flex;gap:6px;align-items:center;margin:5px 0;font-size:13px}
+  .chooseRow b{width:70px;flex-shrink:0}
+  .chooseRow select{flex:1;padding:8px;border-radius:8px;border:1px solid #ccc}
+  .card{background:#f8f1d8;color:#222;padding:14px;border-radius:14px;margin-bottom:14px}
+  .card.hiddenCard{background:#e8e8e8;opacity:0.85;border:2px dashed #999}
+  .card h3{margin:0;font-size:18px}
+  .card p{font-size:13px;color:#555;margin:6px 0}
+  .flipBtn{background:#7209b7;color:white;padding:8px;border-radius:8px;border:0;font-weight:bold;width:100%;margin:6px 0;cursor:pointer}
+  .phaseBtn{background:#2a9d8f;color:white;padding:10px;border-radius:8px;border:0;font-weight:bold;width:100%;margin:6px 0;cursor:pointer}
+  .boxes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .box{width:62px;min-height:62px;border:2px solid #222;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:white;cursor:pointer;font-weight:bold;padding:4px;text-align:center}
+  .box small{font-size:11px;color:#777;font-weight:normal}
+  .box.done{background:#2a9d8f;color:white;border-color:#2a9d8f}
+  .box.done small{color:#d6fffa}
+  .box.unlock{border-color:#7209b7;background:#f3e8ff}
+  .box.unlock.done{background:#7209b7;color:white;border-color:#7209b7}
+  .box.unlock.done small{color:#e8d5ff}
+  .score{font-size:16px;font-weight:bold}
+  .eff{border:1px solid #ccc;background:white;border-radius:8px;padding:8px;margin:5px 0;display:flex;gap:8px;align-items:center;font-size:13px}
+  .eff.unlocked{border-color:#2a9d8f;background:#e6fffa}
+  .eff.used{opacity:0.55;text-decoration:line-through}
+  .bar{height:10px;background:#ddd;border-radius:10px;overflow:hidden;margin:8px 0}
+  .barFill{height:100%;background:#2a9d8f}
+  .barFill.full{background:#e76f51}
+  .caseBox{width:58px;height:52px;border:2px solid #222;border-radius:6px;background:white;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+  .caseBox.done{background:#2a9d8f;color:white;border-color:#2a9d8f}
+  button{border:0;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%;margin:4px 0}
+  .save{background:#2a9d8f;color:white}
+  .load{background:#e9c46a;display:block;text-align:center;max-width:560px;margin:4px auto}
+  input, select, textarea{width:100%;padding:10px;border-radius:8px;border:0;margin-bottom:6px;box-sizing:border-box}
+  select{border:1px solid #ccc}
+  .mini{width:24%;padding:12px}
+  .mini:disabled{opacity:0.4}
+  .purgeItem{display:flex;gap:6px;align-items:center;background:white;border-radius:8px;padding:8px;margin:4px 0;color:#222}
+  .purgeItem input{width:20px;height:20px}
+  .tabs{display:flex;gap:6px;margin-bottom:10px;max-width:900px;margin-left:auto;margin-right:auto;flex-wrap:wrap}
+  .tab{flex:1;padding:10px;border-radius:10px;background:#2a2a4a;color:white;cursor:pointer;text-align:center;font-weight:bold;min-width:90px}
+  .tab.active{background:#2a9d8f}
+  .viewTabs{display:flex;gap:6px;margin:0 auto 10px auto;max-width:560px}
+  .viewTab{flex:1;padding:10px;border-radius:10px;background:#2a2a4a;color:white;cursor:pointer;text-align:center;font-weight:bold}
+  .viewTab.active{background:#e9c46a;color:#222}
+  .quick{background:#fffbe6;color:#222;padding:12px;border-radius:12px;margin-top:12px;border:3px dashed #e9c46a;max-width:560px;margin-left:auto;margin-right:auto}
+  .quick textarea{min-height:110px;border:1px solid #ccc;font-size:14px}
+  .hideBtn{background:#666;color:white}
+  .showBtn{background:#2a9d8f;color:white}
+  .detailBox{background:white;color:#222;border-radius:10px;padding:10px;margin-top:10px;text-align:left;font-size:13px}
+  .detailRow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee}
+  .detailRow input{width:22px;height:22px;flex-shrink:0;margin:0}
+  .detailRow span{flex:1}
+  .detailRow b{font-size:14px}
+  .detailRow.off{opacity:0.45}
+  .detailRow.off span{text-decoration:line-through}
+  .maxBox{background:#ffe8e8;border:2px solid #e76f51;border-radius:10px;padding:10px;text-align:center;font-weight:bold;color:#a33;margin:10px 0}
+  .visBox{background:white;color:#222;border-radius:10px;padding:10px;margin-top:10px;text-align:left;font-size:13px;max-height:300px;overflow-y:auto}
+  .visRow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee}
+  .visRow input{width:22px;height:22px;flex-shrink:0;margin:0}
+  .visRow span{flex:1}
+  .visRow.off{opacity:0.45}
+  .visRow.off span{text-decoration:line-through}
+  .visTag{font-size:11px;padding:2px 6px;border-radius:6px;background:#eee}
+  .phaseDots{display:flex;gap:6px;justify-content:center;margin:8px 0}
+  .phaseDot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;background:#ddd;cursor:pointer;border:2px solid #bbb}
+  .phaseDot.active{background:#2a9d8f;color:white;border-color:#2a9d8f}
+  .phaseDot.done{background:#ffd700;border-color:#b48a00;color:#222}
+  #list{max-width:560px;margin:auto}
+  #list.mosaic{max-width:1100px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:start}
+  #list.mosaic .card{margin-bottom:0;padding:8px;cursor:pointer;min-height:130px}
+  #list.mosaic .card h3{font-size:13px;line-height:1.2;min-height:32px}
+  #list.mosaic .card p{font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mosaicMini{font-size:11px;text-align:center;margin:4px 0}
+  .mosaicProgress{height:8px;background:#ddd;border-radius:10px;overflow:hidden;margin:6px 0}
+  .mosaicProgressFill{height:100%;background:#2a9d8f}
+  .expandedWrap{max-width:560px;margin:0 auto 14px auto}
+  .gloireGrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+  .gloireNode{display:flex;flex-direction:column;align-items:center;gap:3px;width:62px}
+  .gloireCircle{width:52px;height:52px;border-radius:50%;border:3px solid #b48a00;background:white;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;font-weight:bold}
+  .gloireNode.done .gloireCircle{background:#ffd700}
+  .gloireInput{width:100%;font-size:13px;font-weight:bold;text-align:center;padding:5px;border:1px solid #ccc;border-radius:6px;background:white}
+  .gloireInput.has{border-color:#2a9d8f;background:#e6fffa}
+  .gloireTotal{background:#ffd700;border:2px solid #b48a00;border-radius:10px;padding:10px;text-align:center;font-weight:bold;color:#222;margin:10px 0;font-size:16px}
+  .localTotal{background:#e6fffa;border:2px solid #2a9d8f;border-radius:10px;padding:12px;text-align:center;margin:10px 0;font-size:16px;font-weight:bold}
+  /* CORRECTION MOSAIQUE : on force 5 par ligne meme sur telephone, petites tuiles */
+  @media(max-width:900px){ #list.mosaic{grid-template-columns:repeat(5,1fr);gap:6px} #list.mosaic .card{min-height:125px;padding:6px} #list.mosaic .card h3{font-size:12px} }
+  @media(max-width:560px){ #list.mosaic{grid-template-columns:repeat(5,1fr);gap:5px} #list.mosaic .card{min-height:118px;padding:6px} #list.mosaic .card h3{font-size:11px;min-height:28px} .tabs{flex-wrap:nowrap;overflow-x:auto} .tab{min-width:78px;font-size:12px;padding:8px 4px} }
 </style>
 </head>
 <body>
-<header>
-<h1>🃏 Mes Cartes</h1>
-<div class="top">
-<span class="global">⭐ Global : <span id="globalScore">0</span> pts</span>
-<button onclick="openAdd()">＋ Ajout rapide</button>
-<select id="manageSelect" onchange="toggleVisible(this.value)"><option value="">👁️ Afficher / Masquer une carte...</option></select>
-<span style="font-size:12px;opacity:.8">Déroulant Permanente = décocher = ne compte plus dans le global</span>
+<h1>🏰 Feudal Kingdom</h1>
+<div class="legend"><b>🧭 Ressources - 8 au total</b><br><span>🪙 Pièce</span> <span>🪵 Bois</span> <span>🪨 Pierre</span> <span>🔩 Métal</span><br><span>⚔️ Épée</span> <span>🛢️ Marchandise</span> <span>🧪 Science</span> <span>🌿 Herbes</span></div>
+<div class="kingdom">
+  <div style="font-size:14px">Le Magnifique Royaume de</div>
+  <input id="kingdomName" placeholder="Écris le nom de ton Royaume..." onchange="saveKingdom()">
+  <div style="font-size:14px;margin-top:12px">Score total de mon Royaume</div>
+  <div style="font-size:38px;font-weight:bold">Score : <span id="scoreDisplay">0</span></div>
+  <div style="font-size:12px;color:#666">Calculé à partir des Permanentes cochées dans le détail.<br>Cercles / Carrés : juste une note à taper toi-même, ça ne compte pas. Gloire / Local : total sur la carte seulement. TRACKSCORE : total qui compte dans le global.</div>
+  <button onclick="toggleDetail()" style="background:#7209b7;color:white;margin-top:8px">📋 <span id="detailBtnText">Voir le détail des cartes comptabilisées</span></button>
+  <div id="detailBox" class="detailBox" style="display:none"></div>
+  <button onclick="toggleVis()" style="background:#666;color:white;margin-top:8px">👁️ <span id="visBtnText">Gérer les cartes affichées / masquées</span></button>
+  <div id="visBox" class="visBox" style="display:none"></div>
+  <h3 style="margin:14px 0 2px 0">⛓️ Chaîne Score / Purge</h3>
+  <p style="font-size:12px;margin:0">Clique sur un cercle / carré pour cocher. Tape ton chiffre dans la petite case en dessous, c'est tout, aucune option.<br>1er = Feudal Kingdom 🔒 - Terres Lointaines va par paire</p>
+  <div id="chain" class="chain"></div>
+  <div id="chainDetail" style="background:white;border-radius:8px;padding:8px;font-size:13px;min-height:36px"></div>
+  <div class="chooseBox"><div style="font-weight:bold">🎯 Choisir mes extensions</div><div id="chooseList"></div></div>
+  <div style="margin-top:10px;text-align:left"><input id="purgeInput" placeholder="Nom de la carte à purger"><button onclick="addPurge()" style="background:#e76f51;color:white">+ Ajouter une carte à purger</button><div id="purgeList"></div></div>
 </div>
-</header>
+<div class="top" style="max-width:560px;margin:0 auto 12px auto"><div>📦 Mes Cartes</div><div id="totalScore" style="font-size:14px;color:#ccc">Total = Permanentes cochées dans le détail</div><div id="status" style="font-size:12px;color:#90e0a0">Sauvegarde auto</div><div id="hiddenBar" style="margin-top:8px"></div></div>
+<button class="save" style="max-width:560px;margin:4px auto;display:block" onclick="saveFile()">💾 SAUVEGARDER EN FICHIER</button>
+<label class="load">📂 CHARGER MON FICHIER<input type="file" accept=".txt,.json" style="display:none" onchange="loadFile(event)"></label>
+<div class="tabs"><div class="tab active" id="tabAll" onclick="setFilter('all')">Tout</div><div class="tab" id="tabPerm" onclick="setFilter('perm')">Permanentes</div><div class="tab" id="tabStock" onclick="setFilter('stock')">Stocks</div><div class="tab" id="tabScore" onclick="setFilter('score')">Cartes à score</div><div class="tab" id="tabOther" onclick="setFilter('other')">Autres</div></div>
+<div class="viewTabs"><div class="viewTab" id="viewList" onclick="setView('list')">📜 Liste - 1 par ligne</div><div class="viewTab" id="viewMosaic" onclick="setView('mosaic')">🔲 Mosaïque - 5 par ligne</div></div>
+<div id="expanded"></div>
+<div id="list"></div>
 
-<div class="tabs" id="tabs"></div>
-
-<details>
-<summary>⚙️ Gérer ma liste — Afficher / Masquer + Désélectionner Permanentes</summary>
-<div id="manageList"></div>
-</details>
-
-<div class="grid" id="grid"></div>
-<p style="padding:0 16px;color:#666;font-size:13px">Astuce : Clique une carte pour l'ouvrir. Clique une autre, la précédente se ferme seule. Les coches et les scores se voient en direct.</p>
-
-<div class="modal" id="addModal">
-<div class="card">
-<h2>＋ Nouvelle carte</h2>
-<label>Nom de la carte</label><input id="fName" placeholder="Ex: Exportation, Mine...">
-<label>Catégorie — Choisis une des 4 OU crée une nouvelle</label>
-<select id="fCat" onchange="document.getElementById('fNewCat').style.display=this.value==='__NEW__'?'block':'none'">
-<option value="Permanente">Permanente</option>
-<option value="Cartes à score">Cartes à score</option>
-<option value="Stockage">Stockage</option>
-<option value="Autres">Autres</option>
-<option value="__NEW__">＋ Créer une nouvelle catégorie...</option>
-</select>
-<input id="fNewCat" placeholder="Nom de la nouvelle catégorie" style="display:none;margin-top:6px">
-<label>Type à l'intérieur de la catégorie</label>
-<select id="fSub">
-<option value="coche">Coche simple / Coches = score</option>
-<option value="gloire">Cercles de gloire — score manuel</option>
-<option value="stock">Stockage unités</option>
-</select>
-<label>Nombre de cases / cercles / unités max</label><input id="fCount" type="number" value="4" min="1" max="20">
-<label>Règle de score (ex: 2 pts par coche, 3 pts par unité)</label><input id="fRule" value="2" type="number">
-<label>Symbole ressource dans les cases (optionnel, ex: 🪵 🪨 🌾)</label><input id="fSym" placeholder="Ex: 🪵">
-<div style="display:flex;gap:8px;margin-top:12px"><button onclick="saveAdd()" style="background:#111;color:#fff;flex:1">Ajouter</button><button onclick="closeAdd()" style="flex:1">Annuler</button></div>
-<p style="font-size:12px;color:#666">Si nouvelle catégorie → score automatiquement LOCAL, jamais dans le global, pour ne pas casser le reste.</p>
-</div>
+<div class="quick">
+  <h3 style="margin:0 0 6px 0;text-align:center">⚡ Ajout rapide - Copier-Coller - Tous les cas</h3>
+  <p style="font-size:13px;margin:0 0 8px 0;text-align:center">Tu colles la ligne que je te donne, tu choisis la catégorie, tu cliques, c'est ajouté.</p>
+  <label style="font-size:13px;font-weight:bold">Classer la nouvelle carte dans :</label>
+  <select id="quickCat" onchange="document.getElementById('quickNewCat').style.display=this.value==='__NEW__'?'block':'none'">
+    <option value="auto">Auto selon le type de ligne (comme avant)</option>
+    <option value="perm">Permanente</option>
+    <option value="stock">Stockage</option>
+    <option value="score">Cartes à score</option>
+    <option value="other">Autres</option>
+    <option value="__NEW__">＋ Créer une nouvelle catégorie...</option>
+  </select>
+  <input id="quickNewCat" placeholder="Nom de la nouvelle catégorie (ex: Événement)" style="display:none;border:1px solid #ccc">
+  <p style="font-size:12px;color:#666;margin:2px 0 8px 0">Si nouvelle catégorie → score toujours LOCAL, jamais dans le global, pour ne pas casser le reste.</p>
+  <textarea id="quickInput" placeholder="Colle ici la ligne..."></textarea>
+  <button onclick="quickAdd()" style="background:#e9c46a;font-size:16px">➕ AJOUTER EN 1 CLIC</button>
+  <div style="font-size:12px;color:#666;text-align:left;margin-top:8px;line-height:1.5">
+    <b>CASE</b> | Nom | Description | Cases séparées par ; | Colonnes<br>
+    <b>PERM</b> | Nom recto | Description | Paliers recto | Coûts recto | Nom verso | Paliers verso | Coûts verso<br>
+    <b>PERMCASE</b> | Nom recto | Description recto | Coûts recto | Nom verso | Description verso | Cases verso ; | Colonnes verso | Score base verso<br>
+    <b>TRACK</b> | Nom | Description | Unité | MAX recto | Pas | Coût | Objectifs | Textes ; | Nom verso | MAX verso | Score fixe verso | Objectifs verso | Textes verso ;<br>
+    <b>TRACKSCORE</b> | Nom | Description | Unité | MAX | Pas | Coût | Objectifs | Textes ; - total = score global<br>
+    <b>PHASE</b> | Nom général | Nom Phase 1 | Desc Phase 1 | Cases Phase 1 ; | Score Phase 1 | Nom Phase 2 | Desc Phase 2 | Cases Phase 2 ; | Score Phase 2 | Nom Phase 3 | Desc Phase 3 | Cases Phase 3 ; | Score Phase 3 | Nom Phase 4 | Desc Phase 4 | Cases Phase 4 ; | Score Phase 4<br>
+    <b>GLOIRE</b> | Nom | Description | Nombre de cercles de gloire - à taper toi-même, mystère<br>
+    <b>LOCAL</b> | Nom | Description | Cases séparées par ; | Score par case | Score de base (optionnel) - calcul auto
+  </div>
 </div>
 
 <script>
-let cats=["Toutes","Permanente","Stockage","Cartes à score","Autres"];
-let activeTab="Toutes";
-let cards=[
-{id:1,name:"Exportation",cat:"Stockage",sub:"stock",rule:3,sym:"📦",max:6,units:0,visible:true},
-{id:2,name:"Mine d'Or",cat:"Permanente",sub:"coche",rule:2,sym:"🪙",checks:[false,false,false,false],visible:true,active:true},
-{id:3,name:"Atelier",cat:"Permanente",sub:"coche",rule:3,sym:"🔨",checks:[false,false,false],visible:true,active:true},
-{id:4,name:"Fête du Village",cat:"Cartes à score",sub:"coche",rule:2,sym:"🎉",checks:[false,false,false,false,false],visible:true},
-{id:5,name:"Gloire du Héros",cat:"Cartes à score",sub:"gloire",rule:0,sym:"⭐",circles:[0,0,0],visible:true},
-{id:6,name:"Grenier",cat:"Stockage",sub:"stock",rule:2,sym:"🌾",max:5,units:0,visible:true},
-{id:7,name:"Pêche",cat:"Autres",sub:"coche",rule:0,sym:"🐟",checks:[false,false,false],visible:true},
-{id:8,name:"Chasse",cat:"Autres",sub:"coche",rule:0,sym:"🦌",checks:[false,false],visible:true},
-{id:9,name:"Marché",cat:"Cartes à score",sub:"gloire",rule:0,sym:"💰",circles:[0,0],visible:true},
-{id:10,name:"Forêt",cat:"Permanente",sub:"coche",rule:1,sym:"🌲",checks:[false,false,false,false],visible:true,active:true},
-{id:11,name:"Port",cat:"Stockage",sub:"stock",rule:4,sym:"⚓",max:4,units:0,visible:true},
-{id:12,name:"Taverne",cat:"Autres",sub:"coche",rule:0,sym:"🍺",checks:[false,false,false,false],visible:true},
-];
-let openId=null;
-
-function scoreOf(c){
- if(c.sub==="coche" && c.checks) return c.checks.filter(Boolean).length * (c.rule||0);
- if(c.sub==="gloire" && c.circles) return c.circles.reduce((a,b)=>a+(+b||0),0);
- if(c.sub==="stock") return (c.units||0)*(c.rule||0);
- return 0;
+const EXTENSIONS = ["— Pas encore choisi —","Piliers - Peste Noire","Piliers - Invasion","Piliers - Revanche de la Nature","Exploration","Adventures","Marchands","Forêts des Brigands","Ambitions","Terres Lointaines 1","Terres Lointaines 2"];
+function buildChain(){ let c=[]; c.push({type:"circle", label:"Feudal Kingdom", ext:"Feudal Kingdom", done:false, locked:true, manualScore:""}); for(let i=1;i<=10;i++){ c.push({type:"square", label:"Purge "+i, done:false, manualScore:""}); c.push({type:"circle", label:"— Pas encore choisi —", ext:"— Pas encore choisi —", done:false, locked:false, autoTL:false, manualScore:""}); } return c; }
+let data = JSON.parse(localStorage.getItem("fk_v17")||"null");
+if(!data){
+  let old=null; try{ old=JSON.parse(localStorage.getItem("fk_v16")||"null"); }catch(e){}
+  if(old && old.chain) data={ kingdomName:old.kingdomName||"", manual:old.manual||0, chain:old.chain, purgeList:old.purgeList||[], cards:old.cards||null, filter:"all", showHidden:false, showDetail:false, showVis:false, view:"list", expanded:null };
+  else data={ kingdomName:"", manual:0, chain:buildChain(), purgeList:[], cards:null, filter:"all", showHidden:false, showDetail:false, showVis:false, view:"list", expanded:null };
 }
-function isGlobal(c){
- if(c.cat==="Permanente" && c.active===false) return false;
- if(c.cat!=="Permanente") return false;
- return true;
+if(data.view===undefined) data.view="list";
+if(data.expanded===undefined) data.expanded=null;
+if(data.showHidden===undefined) data.showHidden=false;
+if(data.showDetail===undefined) data.showDetail=false;
+if(data.showVis===undefined) data.showVis=false;
+if(!data.chain || data.chain.length!==21){ let nc=buildChain(); (data.chain||[]).forEach((n,i)=>{ if(n.done && nc[i]) nc[i].done=true; if(n.manualScore!==undefined) nc[i].manualScore=n.manualScore; }); data.chain=nc; }
+data.chain.forEach(n=>{ if(n.manualScore===undefined) n.manualScore=""; });
+data.chain[0].label="Feudal Kingdom"; data.chain[0].ext="Feudal Kingdom"; data.chain[0].locked=true;
+let filter=data.filter||"all";
+let showHidden=data.showHidden||false;
+let showDetail=data.showDetail||false;
+let showVis=data.showVis||false;
+let viewMode=data.view||"list";
+let expandedId=data.expanded;
+function getDefaults(){
+  return [
+    {id:"armee", cat:"perm", name:"Carte Armée", hidden:false, counted:true, side:0, sides:[{name:"⚔️ Armée (25)", desc:"Permanente. Score max 40. 10ème coche = débloque carte 135. Coût en ⚔️ Épée.", type:"score", scores:[1,4,7,10,14,19,25,32,40], costs:[1,2,3,4,5,6,7,8,9], icon:"⚔️", base:0, checked:[false,false,false,false,false,false,false,false,false], unlock:{cost:10, icon:"⚔️", text:"Débloque carte 135 - État Vassal", checked:false}},{name:"⚔️ Grande Armée (50+)", desc:"Permanente. Vaut 50 + plus haut palier coché.", type:"score", scores:[10,20,30,40,50], costs:[10,10,12,12,15], icon:"⚔️", base:50, checked:[false,false,false,false,false], unlock:null}]},
+    {id:"tresor", cat:"perm", name:"Carte Trésor", hidden:false, counted:true, side:0, sides:[{name:"🪙 Trésor (26)", desc:"Permanente. Dépensez les 🪙 Pièce.", type:"score", scores:[1,2,3,5,7,10,14,19,25,32,40], costs:[1,2,3,4,5,6,7,8,9,10,11,12], icon:"🪙", base:0, checked:[false,false,false,false,false,false,false,false,false,false,false], unlock:null},{name:"🪙 Immense Trésor (50+)", desc:"Permanente. Vaut 50 + plus haut palier coché.", type:"score", scores:[10,20,30,40,50], costs:[13,14,15,16,17], icon:"🪙", base:50, checked:[false,false,false,false,false], unlock:null}]},
+    {id:"export", cat:"perm", name:"Carte Exportations", hidden:false, counted:true, side:0, sides:[
+      {name:"🛢️ Exportations (27)", desc:"Permanente. Payez 🛢️ Marchandise unité par unité. MAX 100. À 100, retournez la carte. Pas de score sur le recto.", type:"track", total:0, unit:"🛢️ Marchandise", max:100, step:[1], costPer:"", fixedScore:0, effects:[{need:10, text:"Apposez 1 vignette 1 / 2 / 3 sur 1 Terrain.", used:false},{need:20, text:"Apposez 1 vignette 7 sur 1 Personne.", used:false},{need:30, text:"Découvrez Adoubement (86).", used:false},{need:40, text:"Apposez 1 vignette 4 / 5 / 6 sur 1 Bâtiment.", used:false},{need:55, text:"Apposez 1 vignette 2 / 3 / 4 / 5 sur 1 carte alliée.", used:false},{need:75, text:"Apposez 1 vignette 10 sur la carte de votre choix.", used:false},{need:100, text:"➡️ Retourner / Verso", used:false}]},
+      {name:"🛢️ Exportations de Masse (25)", desc:"Permanente - Verso. Score fixe 25. Payez 🛢️ Marchandise unité par unité.", type:"track", total:0, unit:"🛢️ Marchandise", max:null, step:[1], costPer:"", fixedScore:25, effects:[{need:25, text:"Apposez 1 vignette 8 sur 2 Terrains différents.", used:false},{need:50, text:"Apposez 1 vignette 10 sur 1 Personne.", used:false},{need:75, text:"Découvrez Visite Royale (107).", used:false},{need:100, text:"Apposez 1 vignette 10 sur 1 Bâtiment.", used:false},{need:150, text:"Cochez 1 autre carte Permanente.", used:false},{need:200, text:"Cochez toutes les autres cartes Permanentes de votre choix.", used:false},{need:250, text:"Découvrez Relations Commerciales (117).", used:false}]}
+    ]},
+    {id:"mercenaire", cat:"other", name:"Mercenaire (36)", hidden:false, counted:true, side:0, sides:[{name:"⚔️ Mercenaire (36) - Personne", desc:"Dépensez 2 🪙 Pièce pour ajouter de 1 à 2 ⚔️ Épée. 8 coches maximum.", type:"track", total:0, unit:"⚔️ Épée", max:8, step:[1,2], costPer:"2 🪙 Pièce par ajout", fixedScore:0, effects:[{need:8, text:"MAXIMUM atteint - 8 ⚔️ Épée", used:false}]}]},
+    {id:"bouffon", cat:"other", name:"Bouffon (41)", hidden:false, counted:true, side:0, sides:[{name:"🤡 Bouffon (41) - Personne", desc:"♾️ Reste en jeu. ✅ Défaussez la carte au sommet de votre pioche. ✅ Ajoutez 1 ⊗. Chaque case te rapporte 2 ressources. Cases 1-2-3 : 2 Pièce. Cases 4-5-6 : 1 Pièce + 1 Bois. Cases 7-8 : 2 Marchandise.", type:"cases", cols:8, icons:["🪙🪙","🪙🪙","🪙🪙","🪙🪵","🪙🪵","🪙🪵","🛢️🛢️","🛢️🛢️"], checked:[false,false,false,false,false,false,false,false]}]},
+    {id:"marchande", cat:"other", name:"Marchande", hidden:false, counted:true, side:0, sides:[{name:"👩‍🌾 Marchande - Personne", desc:"✅ Ajoutez 1 à 2 ⊗. Cochez la case que tu veux. Juste visuel, pas de calcul. 3 lignes de : 2 🪙 Pièce, 2 🪵 Bois, 2 🪨 Pierre, 2 🔩 Métal.", type:"cases", cols:8, icons:["🪙","🪙","🪵","🪵","🪨","🪨","🔩","🔩","🪙","🪙","🪵","🪵","🪨","🪨","🔩","🔩","🪙","🪙","🪵","🪵","🪨","🪨","🔩","🔩"], checked:Array(24).fill(false)}]},
+    {id:"quete87", cat:"perm", name:"Quêtes (87)", hidden:false, counted:true, side:0, sides:[{name:"Quêtes (87)", desc:"Permanente. Défaussez le nombre de Personnes indiqué au-dessus pour ajouter 1 ⊗ de gauche à droite. Vaut le plus haut score coché.", type:"score", scores:[1,3,6,10,14,20,27,35,45], costs:[1,2,2,3,3,4,5,6,7], icon:"", base:0, checked:[false,false,false,false,false,false,false,false,false], unlock:null},{name:"Quêtes (87) (verso)", desc:"Verso", type:"score", scores:[1,3,6,10,14,20,27,35,45], costs:[1,2,2,3,3,4,5,6,7], icon:"", base:0, checked:[false,false,false,false,false,false,false,false,false], unlock:null}]},
+    {id:"arche91", cat:"perm", name:"Construire une Arche (91)", hidden:false, counted:true, side:0, sides:[{name:"Construire une Arche (91)", desc:"Permanente. Dépensez 🪵 Bois pour cocher de gauche à droite. Dernière case = 🔄 Retourner vers L'Arche.", type:"score", scores:[0,0,0,0,0], costs:[2,4,6,8,10], icon:"🪵", base:0, checked:[false,false,false,false,false], unlock:null},{name:"L'Arche (91 verso)", desc:"Maritime - Navire. Score de base 24. ✅ Inscrivez 1 ⊗ pour chaque paire de Personnes que vous avez en jeu. *Vaut +1 score pour chaque ⊗.", type:"cases", cols:8, icons:["⬜","⬜","⬜","⬜","⬜","⬜","⬜","⬜","⬜","⬜","⬜","⬜","⬜","⬜","⬜","⬜"], checked:Array(16).fill(false), baseScore:24}]},
+    {id:"jeune28", cat:"other", name:"Jeune Forêt (28)", hidden:false, counted:true, side:0, sides:[{name:"Jeune Forêt (28)", desc:"Terrain. Ajoutez 1 ⊗ de haut en bas. Quand tu coches une ✳️ : Ajoutez une vignette 2 à la production.", type:"cases", cols:1, icons:["✳️","⬜","✳️","⬜","✳️"], checked:[false,false,false,false,false]}]},
+    {id:"jeune58", cat:"other", name:"Jeune Forêt (58)", hidden:false, counted:true, side:0, sides:[{name:"Jeune Forêt (58)", desc:"Terrain. Ajoutez 1 ⊗ de haut en bas. Quand tu coches une ✳️ : Ajoutez une vignette 2 à la production.", type:"cases", cols:1, icons:["✳️","⬜","✳️","⬜","✳️"], checked:[false,false,false,false,false]}]},
+    {id:"lord55", cat:"other", name:"Lord Aethan (55)", hidden:false, counted:true, side:0, sides:[{name:"Lord Aethan (55)", desc:"Personne. Coût : 1 🪙 Pièce + 1 🪵 Bois + 1 🪨 Pierre. Score 2. ✅ Découvrez la Coopération (80). ✅ Découvrez le Domaine (81). ♾️ Ajoutez 1 ⊗.", type:"cases", cols:8, icons:["🪙🪙","🪙🪙","🪵🪵","🪵🪵","🪨🪨","🛢️","⚔️","🔩"], checked:[false,false,false,false,false,false,false,false]}]},
+    {id:"nav98", cat:"other", name:"Navigation Maritime (98)", hidden:false, counted:true, phaseIdx:0, phases:[
+      {name:"Boussole", desc:"Inscrivez 1 ⊗ pour chaque carte Maritime en jeu, celle-ci incluse. Une fois complétée, ↓", icons:["⬜","⬜","⬜","⬜","🪙","🪙","🪙","🪙"], checked:[false,false,false,false,false,false,false,false], score:2},
+      {name:"Navigation", desc:"Inscrivez 1 ⊗ pour chaque carte Maritime en jeu, celle-ci incluse. Une fois complétée, ←", icons:["🛢️","🛢️","🛢️","🛢️","🪙","🪙","🪙","🪙"], checked:[false,false,false,false,false,false,false,false], score:8},
+      {name:"Astrolabe", desc:"Inscrivez 1 ⊗ pour chaque carte Maritime en jeu, celle-ci incluse. Une fois complétée, ↑", icons:["⬜","⬜","⬜","⬜","⬜","⬜","⬜","⬜"], checked:[false,false,false,false,false,false,false,false], score:15},
+      {name:"Calendrier", desc:"Inscrivez 1 ⊗ pour mélanger votre défausse (sans Calendrier) et placer les 15 premières cartes de votre défausse en-dessous de votre pioche.", icons:["⬜","⬜","⬜","⬜"], checked:[false,false,false,false], score:15}
+    ], sides:[{name:"Navigation Maritime (98)", desc:"Carte à phases", type:"cases", cols:8, icons:[], checked:[]}]},
+    {id:"gloire135", cat:"other", name:"États Vassaux (135)", hidden:false, counted:true, gloire:{circles:Array(9).fill(null).map(()=>({done:false, score:""}))}, sides:[{name:"États Vassaux (135)", desc:"Terrain. ✅ Réinitialisez cette carte.", type:"cases", cols:8, icons:[], checked:[]}]},
+    {id:"localFouilles", cat:"other", name:"Site de Fouilles", hidden:false, counted:false, local:{icons:["⬜","⬜","⬜","⬜","⬜","⬜","⬜"], checked:[false,false,false,false,false,false,false], per:7, base:0}, sides:[{name:"Site de Fouilles", desc:"Terrain. *Vaut 7 🪙 par ⊗. ⏳ Défaussez 1 Personne et dépensez 3 🪨 Pierre pour inscrire 1 ⊗.", type:"cases", cols:8, icons:[], checked:[]}]},
+    {id:"localJemimah", cat:"other", name:"Reine Jemimah", hidden:false, counted:false, local:{icons:["⬜","⬜","⬜","⬜","⬜","⬜","⬜"], checked:[false,false,false,false,false,false,false], per:3, base:0}, sides:[{name:"Reine Jemimah", desc:"Personne - Dame. ✅ Défaussez 1 Personne comportant 5 🪙 ou plus pour inscrire 1 ⊗ ci-dessous. *Vaut 3 🪙 par ⊗.", type:"cases", cols:8, icons:[], checked:[]}]},
+    {id:"localTemple", cat:"other", name:"Temple de la Lumière", hidden:false, counted:false, local:{icons:["⬜","⬜","⬜","⬜"], checked:[false,false,false,false], per:10, base:30}, sides:[{name:"Temple de la Lumière", desc:"Bâtiment. ⚡ Fin du Tour : Défaussez pour que jusqu'à 5 cartes maximum restent en jeu. ⏳ Dépensez 🛢️🛢️🛢️🛢️ pour inscrire ⊗. *Lorsque vous la purgez, cette carte vaut +10 🏅 par ⊗.", type:"cases", cols:8, icons:[], checked:[]}]},
+    {id:"resistance", cat:"perm", name:"Résistance", hidden:false, counted:true, side:0, sides:[{name:"Résistance", desc:"Événement - Permanente. Jouez 1 manche durant laquelle vous pouvez dépenser autant de ⚔️ Épée que vous le souhaitez. Notez combien ont été dépensées. Après la manche, inscrivez ce nombre (max 100) sur une vignette 16 et ajoutez-la sur 1 Terrain. Puis détruisez cette carte. Vaut 1 point par ⚔️ dépensée, max 100.", type:"track", total:0, unit:"⚔️ Épée", max:100, step:[1], costPer:"", fixedScore:0, scoreIsTotal:true, effects:[]},{name:"Résistance (verso)", desc:"Verso", type:"track", total:0, unit:"⚔️ Épée", max:100, step:[1], costPer:"", fixedScore:0, scoreIsTotal:true, effects:[]}]}
+  ];
 }
-function progress(c){
- if(c.checks) return Math.round(c.checks.filter(Boolean).length/c.checks.length*100);
- if(c.circles) return Math.round(c.circles.filter(v=>v>0).length/c.circles.length*100);
- if(c.sub==="stock") return Math.round((c.units||0)/(c.max||1)*100);
- return 0;
+let cards=data.cards;
+if(!cards){
+  let old=null; try{ old=JSON.parse(localStorage.getItem("fk_v16")||"null"); if(old && old.cards) old=old.cards; }catch(e){}
+  if(old && Array.isArray(old)){ cards=old; } else cards=getDefaults();
+  cards.forEach(c=>{ if(!c.cat) c.cat="perm"; if(c.hidden===undefined) c.hidden=false; if(c.counted===undefined) c.counted=true; if(c.phases && c.phaseIdx===undefined) c.phaseIdx=0; if(c.gloire && !c.gloire.circles) c.gloire={circles:[]}; if(c.local){ if(c.local.manualScore!==undefined) delete c.local.manualScore; if(c.local.per===undefined) c.local.per=0; if(c.local.base===undefined) c.local.base=0; } });
+  data.cards=cards;
 }
-function renderTabs(){
- document.getElementById("tabs").innerHTML=cats.map(c=>`<button class="${c===activeTab?'active':''}" onclick="activeTab='${c}';openId=null;render()">${c}</button>`).join("");
+getDefaults().forEach(d=>{ if(!cards.find(c=>c.id===d.id)) cards.push(d); });
+cards.forEach(c=>{
+  if(c.hidden===undefined) c.hidden=false;
+  if(c.counted===undefined) c.counted=true;
+  if(c.phases && c.phaseIdx===undefined) c.phaseIdx=0;
+  if(c.gloire && !c.gloire.circles) c.gloire={circles:[]};
+  if(c.local){ if(c.local.manualScore!==undefined) delete c.local.manualScore; if(c.local.per===undefined) c.local.per=0; if(c.local.base===undefined) c.local.base=0; }
+  if(c.sides) c.sides.forEach(s=>{ if(s.type==="track" && s.fixedScore===undefined) s.fixedScore=0; if(s.type==="track" && s.scoreIsTotal===undefined) s.scoreIsTotal=false; });
+  if(c.name && c.name.toLowerCase().includes("résistance") && c.sides){ c.cat="perm"; c.sides.forEach(s=>{ if(s.type==="track"){ s.scoreIsTotal=true; } }); }
+});
+let ex=cards.find(c=>c.id==="export");
+if(ex && ex.sides){ if(ex.sides[0].max!==100){ ex.sides[0].max=100; ex.sides[0].fixedScore=0; } if(ex.sides[1].fixedScore!==25){ ex.sides[1].fixedScore=25; } }
+let bb=cards.find(c=>c.id==="bouffon");
+if(bb && bb.sides){ let s=bb.sides[0]; if(s.icons && s.icons[3]==="🪙🛢️"){ s.icons=["🪙🪙","🪙🪙","🪙🪙","🪙🪵","🪙🪵","🪙🪵","🛢️🛢️","🛢️🛢️"]; } }
+function isScoreCard(c){
+  if(c.gloire) return true;
+  if(c.local) return true;
+  if(c.sides && c.sides.some(s=>s.type==="track" && s.scoreIsTotal)) return true;
+  return false;
+}
+function saveLocal(){ data.cards=cards; data.filter=filter; data.showHidden=showHidden; data.showDetail=showDetail; data.showVis=showVis; data.view=viewMode; data.expanded=expandedId; localStorage.setItem("fk_v17", JSON.stringify(data)); document.getElementById("status").innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString(); render(); }
+function saveKingdom(){ data.kingdomName=document.getElementById("kingdomName").value; saveLocal(); }
+function setFilter(f){ filter=f; saveLocal(); }
+function setView(v){ viewMode=v; if(v==="list") expandedId=null; saveLocal(); }
+function openCard(ci){ if(expandedId===ci){ expandedId=null; } else { expandedId=ci; } saveLocal(); if(expandedId!==null) document.getElementById("expanded").scrollIntoView({behavior:"smooth"}); }
+function closeExpanded(){ expandedId=null; saveLocal(); }
+function toggleHide(ci){ cards[ci].hidden=!cards[ci].hidden; saveLocal(); }
+function toggleDetail(){ showDetail=!showDetail; saveLocal(); }
+function toggleVis(){ showVis=!showVis; saveLocal(); }
+function toggleVisCard(ci, e){ if(e) e.stopPropagation(); cards[ci].hidden=!cards[ci].hidden; saveLocal(); }
+function showAllCards(){ cards.forEach(c=>c.hidden=false); saveLocal(); }
+function hideAllCards(){ if(confirm("Masquer toutes les cartes ?")){ cards.forEach(c=>c.hidden=true); saveLocal(); } }
+function saveChainScore(i, val){ data.chain[i].manualScore=val; saveLocal(); }
+function toggleCountedCard(ci, e){ if(e) e.stopPropagation(); cards[ci].counted=!cards[ci].counted; saveLocal(); }
+function setPhase(ci, idx){ cards[ci].phaseIdx=idx; saveLocal(); }
+function nextPhase(ci){ let c=cards[ci]; if(!c.phases) return; if(c.phaseIdx < c.phases.length-1){ c.phaseIdx++; if(c.phaseIdx===2) alert("🔄 Retourne ta carte physique : tu passes au verso !"); saveLocal(); } else { alert("🏁 Dernière phase terminée !"); } }
+function prevPhase(ci){ let c=cards[ci]; if(!c.phases) return; if(c.phaseIdx>0){ c.phaseIdx--; saveLocal(); } }
+function togglePhaseCase(ci, idx){ let c=cards[ci]; let ph=c.phases[c.phaseIdx||0]; ph.checked[idx]=!ph.checked[idx]; saveLocal(); }
+function resetPhase(ci){ let c=cards[ci]; let ph=c.phases[c.phaseIdx||0]; ph.checked=ph.checked.map(()=>false); saveLocal(); }
+function toggleGloire(ci, idx){ let g=cards[ci].gloire; g.circles[idx].done=!g.circles[idx].done; saveLocal(); }
+function saveGloireScore(ci, idx, val){ cards[ci].gloire.circles[idx].score=val; saveLocal(); }
+function resetGloire(ci){ cards[ci].gloire.circles.forEach(cc=>{ cc.done=false; cc.score=""; }); saveLocal(); }
+function gloireTotal(c){ if(!c.gloire) return 0; let t=0; c.gloire.circles.forEach(cc=>{ if(cc.done){ let v=parseInt(cc.score); if(!isNaN(v)) t+=v; } }); return t; }
+function toggleLocalCase(ci, idx){ let l=cards[ci].local; l.checked[idx]=!l.checked[idx]; saveLocal(); }
+function resetLocal(ci){ let l=cards[ci].local; l.checked=l.checked.map(()=>false); saveLocal(); }
+function localTotal(c){ if(!c.local) return 0; let done=c.local.checked.filter(Boolean).length; return (c.local.base||0)+done*(c.local.per||0); }
+function quickAdd(){
+  let txt=document.getElementById("quickInput").value.trim();
+  if(!txt) return alert("Colle d'abord la ligne que je t'ai donnée");
+  let catChoice=document.getElementById("quickCat").value;
+  let newCat=document.getElementById("quickNewCat").value.trim();
+  let isNewCat = catChoice==="__NEW__";
+  let forcedCat = isNewCat ? (newCat||"Nouvelle catégorie") : (catChoice==="auto"?null:catChoice);
+  let lines=txt.split("\n").map(l=>l.trim()).filter(l=>l);
+  let added=0;
+  function applyCat(card){
+    if(!forcedCat) return card;
+    if(isNewCat){ card.cat=forcedCat; card.counted=false; card.isCustomCat=true; if(card.sides) card.sides.forEach(s=>{ if(s.type==="track") s.scoreIsTotal=false; }); return card; }
+    if(forcedCat==="perm") card.cat="perm";
+    if(forcedCat==="stock") card.cat="stock";
+    if(forcedCat==="score") card.cat="other"; card.isScoreCat=true;
+    if(forcedCat==="other") card.cat="other";
+    return card;
+  }
+  lines.forEach(line=>{
+    let parts=line.split("|").map(p=>p.trim());
+    let kind=(parts[0]||"").toUpperCase();
+    if(kind==="LOCAL"){
+      let name=parts[1]; let desc=parts[2]||""; let iconsStr=parts[3]||""; let per=parseInt(parts[4])||0; let base=parseInt(parts[5])||0;
+      if(!name || !iconsStr){ alert("Ligne LOCAL incomplète : "+line); return; }
+      let icons=iconsStr.split(";").map(x=>x.trim()).filter(x=>x!=="");
+      let card={id:"local_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, local:{icons:icons, checked:icons.map(()=>false), per:per, base:base}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]};
+      cards.push(applyCat(card)); added++; return;
+    }
+    if(kind==="GLOIRE"){
+      let name=parts[1]; let desc=parts[2]||"Cercles de gloire"; let n=parseInt(parts[3])||9;
+      if(!name){ alert("Ligne GLOIRE incomplète : "+line); return; }
+      let card={id:"gloire_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, gloire:{circles:Array(n).fill(null).map(()=>({done:false, score:""}))}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]};
+      cards.push(applyCat(card)); added++; return;
+    }
+    if(kind==="PHASE"){
+      let genName=parts[1];
+      if(!genName){ alert("Ligne PHASE incomplète : "+line); return; }
+      let phases=[];
+      for(let p=0;p<4;p++){ let base=2+p*4; if(!parts[base]) break; let pName=parts[base]; let pDesc=parts[base+1]||""; let pIconsStr=parts[base+2]||""; let pScore=parseInt(parts[base+3])||0; let pIcons=pIconsStr.split(";").map(x=>x.trim()).filter(x=>x!==""); if(pIcons.length===0) pIcons=["⬜","⬜","⬜","⬜"]; phases.push({name:pName, desc:pDesc, icons:pIcons, checked:pIcons.map(()=>false), score:pScore}); }
+      if(phases.length===0){ alert("Ligne PHASE sans phase : "+line); return; }
+      let card={id:"phase_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:genName, hidden:false, counted:true, phaseIdx:0, phases:phases, sides:[{name:genName, desc:"Carte à phases", type:"cases", cols:8, icons:[], checked:[]}]};
+      cards.push(applyCat(card)); added++; return;
+    }
+    if(kind!=="CASE" && kind!=="PERM" && kind!=="PERMCASE" && kind!=="TRACK" && kind!=="TRACKSCORE"){
+      if(parts.length>=3){ let name=parts[0]; let desc=parts[1]||""; let iconsStr=parts[2]||""; let cols=parseInt(parts[3])||8; let icons=iconsStr.split(";").map(x=>x.trim()).filter(x=>x!==""); let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:true, side:0, sides:[{name:name, desc:desc, type:"cases", cols:cols, icons:icons, checked:icons.map(()=>false)}]}; cards.push(applyCat(card)); added++; return; } else { alert("Ligne pas comprise : "+line); return; }
+    }
+    if(kind==="CASE"){
+      let name=parts[1]; let desc=parts[2]||""; let iconsStr=parts[3]||""; let cols=parseInt(parts[4])||8;
+      if(!name || !iconsStr){ alert("Ligne CASE incomplète : "+line); return; }
+      let icons=iconsStr.split(";").map(x=>x.trim()).filter(x=>x!=="");
+      let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:true, side:0, sides:[{name:name, desc:desc, type:"cases", cols:cols, icons:icons, checked:icons.map(()=>false)}]};
+      cards.push(applyCat(card)); added++;
+    }
+    if(kind==="PERM"){
+      let name=parts[1]; let desc=parts[2]||"Permanente"; let paliersStr=parts[3]||""; let coutsStr=parts[4]||"";
+      if(!name || !paliersStr){ alert("Ligne PERM incomplète : "+line); return; }
+      let paliers=paliersStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let couts=coutsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); if(couts.length!==paliers.length) couts=paliers.map((_,i)=>i+1);
+      let sideRecto={name:name, desc:desc, type:"score", scores:paliers, costs:couts, icon:"", base:0, checked:paliers.map(()=>false), unlock:null}; let sides=[sideRecto];
+      if(parts[5] && parts[6]){ let vName=parts[5]; let vPaliers=parts[6]; let vCouts=parts[7]||vPaliers; let vScores=vPaliers.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let vCosts=vCouts.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); if(vCosts.length!==vScores.length) vCosts=vScores.map((_,i)=>i+1); let baseVerso=0; let m=vName.match(/\((\d+)\+/); if(m) baseVerso=parseInt(m[1]); if(parts[8] && !isNaN(parseInt(parts[8]))) baseVerso=parseInt(parts[8]); sides.push({name:vName, desc:desc+" - Verso", type:"score", scores:vScores, costs:vCosts, icon:"", base:baseVerso, checked:vScores.map(()=>false), unlock:null}); } else { sides.push({name:name+" (verso)", desc:"Verso", type:"score", scores:paliers, costs:couts, icon:"", base:0, checked:paliers.map(()=>false), unlock:null}); }
+      let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"perm", name:name, hidden:false, counted:true, side:0, sides:sides};
+      cards.push(applyCat(card)); added++;
+    }
+    if(kind==="PERMCASE"){
+      let name=parts[1]; let desc=parts[2]||"Permanente"; let coutsStr=parts[3]||""; let vName=parts[4]; let vDesc=parts[5]||""; let vCasesStr=parts[6]||""; let vCols=parseInt(parts[7])||8; let vBase=parseInt(parts[8])||0;
+      if(!name || !coutsStr || !vName || !vCasesStr){ alert("Ligne PERMCASE incomplète : "+line); return; }
+      let couts=coutsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let scoresRecto=couts.map(()=>0); let vIcons=vCasesStr.split(";").map(x=>x.trim()).filter(x=>x!=="");
+      let sides=[ {name:name, desc:desc, type:"score", scores:scoresRecto, costs:couts, icon:"🪵", base:0, checked:couts.map(()=>false), unlock:null}, {name:vName, desc:vDesc, type:"cases", cols:vCols, icons:vIcons, checked:vIcons.map(()=>false), baseScore:vBase} ];
+      let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"perm", name:name, hidden:false, counted:true, side:0, sides:sides};
+      cards.push(applyCat(card)); added++;
+    }
+    if(kind==="TRACK" || kind==="TRACKSCORE"){
+      let isScore=kind==="TRACKSCORE";
+      let name=parts[1]; let desc=parts[2]||""; let unit=parts[3]||"📦"; let maxStr=parts[4]||""; let max=maxStr===""?null:parseInt(maxStr); let stepStr=parts[5]||"1"; let step=stepStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); if(step.length===0) step=[1]; let costPer=parts[6]||""; let goalsStr=parts[7]||""; let goals=goalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let texts=(parts[8]||"").split(";").map(x=>x.trim()); let effects=goals.map((g,idx)=>({need:g, text:texts[idx]||("Objectif "+g+" atteint"), used:false})); let sideRecto={name:name, desc:desc, type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, scoreIsTotal:isScore, effects:effects}; let sides=[sideRecto];
+      if(parts[9]){ let vName=parts[9]; let vMaxStr=parts[10]||""; let vMax=vMaxStr===""?null:parseInt(vMaxStr); let vFixed=parseInt(parts[11])||0; let vGoalsStr=parts[12]||""; let vGoals=vGoalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let vTexts=(parts[13]||"").split(";").map(x=>x.trim()); let vEffects=vGoals.map((g,idx)=>({need:g, text:vTexts[idx]||("Objectif "+g+" atteint"), used:false})); sides.push({name:vName, desc:desc+" - Verso. Score fixe "+vFixed, type:"track", total:0, unit:unit, max:vMax, step:step, costPer:costPer, fixedScore:vFixed, scoreIsTotal:isScore, effects:vEffects}); } else { sides.push({name:name+" (verso)", desc:"Verso", type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, scoreIsTotal:isScore, effects:effects}); }
+      let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"perm", name:name, hidden:false, counted:true, side:0, sides:sides};
+      if(isNewCat){ card.sides.forEach(s=>s.scoreIsTotal=false); }
+      cards.push(applyCat(card)); added++;
+    }
+  });
+  document.getElementById("quickInput").value="";
+  saveLocal();
+  alert("✅ "+added+" carte(s) ajoutée(s) !");
+}
+function calcScores(){
+  let permTotal=0; let details=[];
+  cards.forEach((c,ci)=>{
+    if(c.hidden) return;
+    if(c.cat!=="perm") return;
+    if(c.phases) return; if(c.gloire) return; if(c.local) return;
+    let s=c.sides[c.side||0]; if(!s) return; let sc=0; let show=false;
+    if(s.type==="score"){ let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; }); if(maxChecked>=0) sc=s.base+(s.scores[maxChecked]||0); if(s.scores && s.scores.every(v=>v===0)) sc=0; if(sc!==0 || (s.checked && s.checked.some(Boolean))) show=true; }
+    else if(s.type==="cases" && s.baseScore){ let done=s.checked.filter(Boolean).length; sc=s.baseScore+done; if(c.side===1) show=true; if(s.checked && s.checked.some(Boolean)) show=true; }
+    else if(s.type==="track"){ if(s.scoreIsTotal){ sc=s.total||0; if(sc>0) show=true; } else { sc=s.fixedScore||0; if(sc>0) show=true; } }
+    if(show){ details.push({type:"perm", ci:ci, name:s.name, score:sc, counted:c.counted!==false}); if(c.counted!==false) permTotal+=sc; }
+  });
+  return {permTotal, details, grandTotal:permTotal};
+}
+function getProgress(c){
+  if(c.local){ let done=c.local.checked.filter(Boolean).length; return {done, total:c.local.checked.length, label:c.name, score:localTotal(c)}; }
+  if(c.gloire){ let done=c.gloire.circles.filter(cc=>cc.done).length; return {done, total:c.gloire.circles.length, label:c.name, score:gloireTotal(c)}; }
+  if(c.phases){ let ph=c.phases[c.phaseIdx||0]; let done=ph.checked.filter(Boolean).length; return {done, total:ph.icons.length, label:ph.name+" - Phase "+((c.phaseIdx||0)+1)+"/"+c.phases.length, score:ph.score}; }
+  let s=c.sides[c.side||0]; if(!s) return {done:0,total:1,label:"",score:0};
+  if(s.type==="cases"){ return {done:s.checked.filter(Boolean).length, total:s.checked.length, label:s.name, score:s.baseScore||0}; }
+  if(s.type==="score"){ let mc=-1; s.checked.forEach((v,i)=>{if(v) mc=i;}); return {done:mc+1,total:s.checked.length,label:s.name,score:mc>=0?(s.base+(s.scores[mc]||0)):0}; }
+  if(s.type==="track"){ return {done:s.total,total:s.max||100,label:s.name,score:s.scoreIsTotal?s.total:(s.fixedScore||0)}; }
+  return {done:0,total:1,label:s.name,score:0};
+}
+function renderFullCard(c, ci){
+  let hideBtn=`<button class="${c.hidden?"showBtn":"hideBtn"}" onclick="toggleHide(${ci})">${c.hidden?"↩️ Ré-afficher cette carte":"👁️ Masquer cette carte (purgée / terminée)"}</button>`;
+  let hiddenLabel=c.hidden?`<div style="background:#666;color:white;font-size:12px;text-align:center;padding:4px;border-radius:6px;margin-bottom:6px">👁️ CARTE MASQUÉE</div>`:"";
+  if(c.local){
+    let boxes=c.local.icons.map((ic,i2)=>`<div class="caseBox ${c.local.checked[i2]?"done":""}" onclick="toggleLocalCase(${ci},${i2})">${c.local.checked[i2]?"✓":ic}</div>`).join("");
+    let doneCount=c.local.checked.filter(Boolean).length; let total=localTotal(c); let baseTxt=c.local.base?`${c.local.base} + `:"";
+    return `<div class="card"><div style="font-size:11px;color:#888">Score local - ${c.name} - Calcul auto</div><h3>${c.name}</h3><p>${c.sides[0].desc}</p><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${c.local.icons.length} cases cochées - ${c.local.per} 🪙 par case ${c.local.base?` - Base ${c.local.base}`:""}</div><div class="localTotal">🏅 Score sur cette carte seulement : ${baseTxt}${doneCount} × ${c.local.per} = ${total}<div style="font-size:12px;font-weight:normal;color:#666;margin-top:4px">Calcul auto. Ce score ne compte pas dans le gros total global. Il reste juste sur cette carte.</div></div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
+  }
+  if(c.gloire){
+    let total=gloireTotal(c); let nodes=c.gloire.circles.map((cc,idx)=>{ let sc=cc.score||""; let cls=sc!==""?"gloireInput has":"gloireInput"; return `<div class="gloireNode ${cc.done?"done":""}"><div class="gloireCircle" onclick="toggleGloire(${ci},${idx})">${cc.done?"🏅":"○"}</div><small>Cercle ${idx+1}</small><input class="${cls}" value="${sc}" placeholder="Score" onchange="saveGloireScore(${ci},${idx}, this.value)" onclick="event.stopPropagation()"></div>`; }).join(""); let doneCount=c.gloire.circles.filter(cc=>cc.done).length;
+    return `<div class="card"><div style="font-size:11px;color:#888">Cercles de gloire - ${c.name}</div><h3>${c.name} - 🏅 Gloire</h3><p>${c.sides[0].desc}</p><div style="font-size:12px;text-align:center;color:#666">Clique sur le cercle pour cocher. Tape ton score dans la petite case en dessous, comme pour la chaîne du haut.</div><div class="gloireGrid">${nodes}</div><div class="gloireTotal">🏅 Total sur cette carte : ${total} &nbsp; | &nbsp; ${doneCount} / ${c.gloire.circles.length} cercles cochés</div><div style="font-size:12px;text-align:center;color:#666">Ce total ne compte que sur cette carte, pas dans le score global.</div>${hideBtn}<button onclick="resetGloire(${ci})" style="background:#ddd">↩ Décocher tout + effacer scores</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
+  }
+  if(c.phases){
+    let idx=c.phaseIdx||0; let ph=c.phases[idx]; let dots=c.phases.map((p,pi)=>{ let done=p.checked.every(Boolean); return `<div class="phaseDot ${pi===idx?"active":""} ${done?"done":""}" onclick="setPhase(${ci},${pi})">${pi+1}</div>`; }).join(""); let boxes=ph.icons.map((ic,i2)=>`<div class="caseBox ${ph.checked[i2]?"done":""}" onclick="togglePhaseCase(${ci},${i2})">${ph.checked[i2]?"✓":ic}</div>`).join(""); let doneCount=ph.checked.filter(Boolean).length; let faceLabel=idx<2?"RECTO":"VERSO"; let nextLabel=idx<c.phases.length-1?`➡️ Phase suivante : ${c.phases[idx+1].name}`:`🏁 Dernière phase`;
+    return `<div class="card"><div style="font-size:11px;color:#888">${faceLabel} - ${c.name} - Carte à phases - Phase ${idx+1} / ${c.phases.length}</div><h3>${ph.name} - Score ${ph.score} 🏅</h3><p>${ph.desc}</p><div class="phaseDots">${dots}</div><div style="font-size:12px;text-align:center;color:#666">Clique sur le numéro pour aller à une phase. Clique sur les cases pour cocher.</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${ph.icons.length} cases cochées - Score si complétée : ${ph.score}</div><button class="phaseBtn" onclick="nextPhase(${ci})">${nextLabel}</button>${idx>0?`<button onclick="prevPhase(${ci})" style="background:#ddd">⬅️ Phase précédente</button>`:""}${hideBtn}<button onclick="resetPhase(${ci})" style="background:#ddd">↩ Décocher cette phase</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
+  }
+  if(!c.sides) return "";
+  let hasFlip=c.sides.length>1 && c.sides[1].name!==c.sides[0].name+" (verso)";
+  let s=c.sides[c.side||0]; let flipHtml=c.sides.length>1 && hasFlip ? `<button class="flipBtn" onclick="flip(${ci})">${c.side==0?`🔄 RETOURNER → ${c.sides[1].name}`:`🔄 RETOURNER → ${c.sides[0].name}`}</button>` : "";
+  let sideLabel=c.sides.length>1 ? (c.side==0?"RECTO":"VERSO")+" - " : "";
+  let catLabel=c.cat==="perm"?"Permanente":c.cat==="stock"?"📦 Stock":c.isCustomCat?c.cat:"🃏 Autre";
+  if(s.type==="cases"){
+    let icons=s.icons||[]; let cols=s.cols||8; let boxes=icons.map((ic,idx)=>`<div class="caseBox ${s.checked[idx]?"done":""}" onclick="toggleCase(${ci},${idx})" style="width:${cols>=8?58:58}px;height:52px">${s.checked[idx]?"✓":ic}</div>`).join(""); let doneCount=s.checked.filter(Boolean).length; let baseTxt=""; if(s.baseScore && !c.hidden){ baseTxt=`<div style="font-size:13px;text-align:center;margin-top:4px">Score : ${s.baseScore} + ${doneCount} = <b>${s.baseScore+doneCount}</b></div>`; }
+    return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel} - Représentation</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div style="font-size:12px;text-align:center;color:#666;margin:4px 0">Clique sur la case que tu veux, dans l'ordre que tu veux.</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${icons.length} cases cochées</div>${baseTxt}${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
+  }
+  if(s.type==="track"){
+    let unit=s.unit||""; let max=s.max; let isFull=max!==null && max!==undefined && max!=="" && s.total>=max; let pct=max?Math.min(100, Math.round(s.total/max*100)):0; let cochesHtml="";
+    if(max && max<=20){ cochesHtml=`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0">`; for(let k=0;k<max;k++){ cochesHtml+=`<div class="caseBox ${k < s.total ? "done":""}" onclick="setTotal(${ci},${k+1})">${k < s.total ? "⚔️" : "○"}</div>`; } cochesHtml+=`</div><div style="font-size:12px;text-align:center;color:#666">${s.total} / ${max} coches</div>`; }
+    else if(max){ cochesHtml=`<div class="bar"><div class="barFill ${isFull?"full":""}" style="width:${pct}%"></div></div><div style="font-size:13px;text-align:center">${s.total} / ${max} ${unit} - ${pct}%</div>`; }
+    let plusDisabled=isFull?"disabled":""; let stepBtns=`<button class="mini" style="background:#2a9d8f;color:white" ${plusDisabled} onclick="addBarrel(${ci},1)">+1 ${unit}</button><button class="mini" style="background:#e9c46a" ${plusDisabled} onclick="addBarrel(${ci},5)">+5 ${unit}</button>`;
+    if((s.step||[]).includes(2)){ stepBtns+=`<button class="mini" style="background:#f4a261;color:white" ${plusDisabled} onclick="addBarrel(${ci},2)">+2 ${unit}</button>`; }
+    let effHtml=s.effects.map((e,ei)=>{ let unlocked=s.total>=e.need; return `<div class="eff ${unlocked?"unlocked":""} ${e.used?"used":""}"><input type="checkbox" ${e.used?"checked":""} ${!unlocked?"disabled":""} onchange="toggleUsed(${ci},${ei})" style="width:22px;height:22px"><div><b>${e.need} ${unit} :</b> ${e.text} ${!unlocked?`<br><small>🔒 Il manque ${e.need-s.total} ${unit}</small>`:`<br><small>✅ Débloqué !</small>`}</div></div>`; }).join("");
+    let maxBox=""; if(isFull){ if(c.sides.length>1 && c.side===0){ maxBox=`<div class="maxBox">🏆 MAX atteint (${max}) !<br>Tu ne peux plus ajouter.<br>➡️ Mets la carte sur son verso.</div><button class="flipBtn" onclick="flip(${ci})">🔄 RETOURNER → ${c.sides[1].name}</button>`; } else { maxBox=`<div class="maxBox">🏆 MAX atteint (${max}) ! Tu ne peux plus ajouter.</div>`; } }
+    let fixedTxt=""; if(s.scoreIsTotal){ fixedTxt=`<div style="text-align:center;font-weight:bold;color:#2a9d8f;margin:6px 0">⭐ Score = Total : ${s.total} - Il compte dans le score global.</div>`; } else if(s.fixedScore && s.fixedScore>0){ fixedTxt=`<div style="text-align:center;font-weight:bold;color:#7209b7;margin:6px 0">⭐ Score fixe sur ce verso : ${s.fixedScore} - Il apparaît dans le détail du score global.</div>`; } else if(c.sides.length>1 && c.side===0){ fixedTxt=`<div style="font-size:12px;color:#666;margin:6px 0">Pas de score sur le recto. Le score fixe 25 est sur le verso.</div>`; }
+    return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}${fixedTxt}<div style="font-size:12px;color:#666;text-align:center">${s.costPer?`Coût : ${s.costPer} | `:``}${max?`Maximum : ${max} - Recto`:`Pas de maximum`}</div><div style="font-size:20px;font-weight:bold;text-align:center;margin:8px 0">${s.total} ${unit} ${max?` / ${max}`:""}</div>${cochesHtml}<div style="display:flex;gap:6px"><button class="mini" style="background:#ddd" onclick="addBarrel(${ci},-1)">-1</button>${stepBtns}</div><div style="display:flex;gap:6px"><button class="mini" style="background:#ddd" onclick="resetSide(${ci})">↩ 0</button></div>${maxBox}${effHtml}${hideBtn}<button onclick="delCard(${ci})" style="background:#e76f51;color:white;margin-top:8px">🗑 Supprimer définitivement</button></div>`;
+  } else if(s.type==="simple"){
+    let boxes=s.checked.map((v,idx)=>`<div class="box ${v?"done":""}" onclick="toggleSimple(${ci},${idx})">${idx+1}${v?" ✓":""}</div>`).join("");
+    return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="boxes">${boxes}</div><div class="score">${s.checked.filter(Boolean).length}/${s.checked.length} cochées</div>${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
+  } else {
+    let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; }); let checkedVal=maxChecked>=0?s.scores[maxChecked]:0; let score=maxChecked>=0?s.base+checkedVal:0; if(s.scores && s.scores.every(v=>v===0)) score=0; let boxes=s.scores.map((sc,idx)=>`<div class="box ${s.checked[idx]?"done":""}" onclick="togglePalier(${ci},${idx})"><small>${s.costs[idx]||""} ${s.icon||""}</small>${sc}${s.checked[idx]?" ✓":""}</div>`).join(""); let unlockHtml=""; if(s.unlock){ unlockHtml=`<div class="box unlock ${s.unlock.checked?"done":""}" onclick="toggleUnlock(${ci})" style="width:100%"><small>${s.unlock.cost} ${s.icon} - DÉBLOQUE</small>➡️ Carte 135 - État Vassal ${s.unlock.checked?" ✓ DÉBLOQUÉE":""}</div>`; } let scoreText=s.base?`Score : ${s.base} + ${checkedVal} = ${score}`:`Score actuel : ${score}`; if(s.scores && s.scores.every(v=>v===0)){ scoreText=`Progression : ${s.checked.filter(Boolean).length} / ${s.scores.length} coches`; } if(c.hidden) scoreText+=" (masquée)"; if(c.counted===false) scoreText+=" (décochée dans le détail, ne compte pas)";
+    return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div class="boxes">${boxes}</div>${unlockHtml}<div class="score" style="margin-top:8px">${scoreText}</div>${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
+  }
 }
 function render(){
- renderTabs();
- let list=cards.filter(c=>c.visible && (activeTab==="Toutes"||c.cat===activeTab));
- // Mosaïque 5 x 3 : on affiche 15 max, le reste en dessous si besoin
- document.getElementById("grid").innerHTML=list.map(c=>{
-  let sc=scoreOf(c);
-  let label = isGlobal(c) ? `Global ${sc}` : `Local ${sc}`;
-  let detail="";
-  if(c.sub==="coche"){
-   detail=`<div class="checks">${c.checks.map((v,i)=>`<span class="chk ${v?'on':''}" onclick="event.stopPropagation();toggleCheck(${c.id},${i})">${c.sym||'✓'} ${v?'☑':'☐'} ${i+1}</span>`).join("")}</div><p style="font-size:12px;color:#666">Règle : ${c.rule||0} pts par coche. ${isGlobal(c)?'→ Compte dans le global.':c.cat==="Permanente"?'→ Désélectionnée, ne compte plus.':'→ Score local sur la carte.'}</p>`;
-  } else if(c.sub==="gloire"){
-   detail=`<p style="font-size:12px">Clique un cercle et écris le score à la main. Tous les cercles s'additionnent, score reste LOCAL.</p><div class="glory">${c.circles.map((v,i)=>`<span class="circle" onclick="event.stopPropagation();editCircle(${c.id},${i},this)">${v||'✎'}</span>`).join("")}</div><p class="local">Total local : ${sc} pts</p>`;
-  } else if(c.sub==="stock"){
-   detail=`<div class="stockbox"><button onclick="event.stopPropagation();changeStock(${c.id},-1)">−</button><b>${c.units} ${c.sym} / ${c.max}</b><button onclick="event.stopPropagation();changeStock(${c.id},1)">＋</button></div><p style="font-size:12px;color:#666">Règle : ${c.rule} pts par unité. Comme Exportation, mais pas permanente. Score : ${sc} local, sauf si Permanente.</p>`;
-  }
-  return `<div class="tile ${openId===c.id?'open':''}" onclick="openCard(${c.id})"><h3>${c.name}</h3><span class="badge">${c.cat} • ${c.sub==="gloire"?'Cercles de gloire':c.sub==="stock"?'Stockage':'Coches'} ${c.sym||''}</span><div class="bar"><i style="width:${progress(c)}%"></i></div><div class="meta"><span>${progress(c)}% rempli</span><b>${label} pts</b></div><div class="detail" onclick="event.stopPropagation()">${detail}<p style="font-size:11px;color:#888">Cliquer à nouveau sur la tuile pour fermer.</p></div></div>`;
- }).join("") || "<p style='padding:10px'>Aucune carte dans cet onglet. Utilise Ajout rapide.</p>";
- let g=cards.filter(c=>isGlobal(c)).reduce((a,c)=>a+scoreOf(c),0);
- document.getElementById("globalScore").textContent=g;
- // Gestion liste
- document.getElementById("manageList").innerHTML=cards.map(c=>`<div class="row"><label><input type="checkbox" ${c.visible?'checked':''} onchange="cards.find(x=>x.id===${c.id}).visible=this.checked;render()"> 👁️ ${c.name} — ${c.cat}</label>${c.cat==="Permanente"?`<label><input type="checkbox" ${c.active!==false?'checked':''} onchange="cards.find(x=>x.id===${c.id}).active=this.checked;render()"> ✅ Compter dans le global</label>`:''}</div>`).join("");
- let sel=document.getElementById("manageSelect");
- let cur=sel.value; sel.innerHTML=`<option value="">👁️ Afficher / Masquer une carte...</option>`+cards.map(c=>`<option value="${c.id}">${c.visible?'✅':'🚫'} ${c.name} — ${c.cat}</option>`).join(""); sel.value=cur;
+  document.getElementById("kingdomName").value=data.kingdomName||"";
+  ["all","perm","stock","score","other"].forEach(f=>{ let el=document.getElementById(f==="all"?"tabAll":f==="perm"?"tabPerm":f==="stock"?"tabStock":f==="score"?"tabScore":"tabOther"); if(el) el.className="tab"+(filter===f?" active":""); });
+  document.getElementById("viewList").className="viewTab"+(viewMode==="list"?" active":"");
+  document.getElementById("viewMosaic").className="viewTab"+(viewMode==="mosaic"?" active":"");
+  let hiddenCount=cards.filter(c=>c.hidden).length; let visibleCount=cards.filter(c=>!c.hidden).length;
+  document.getElementById("hiddenBar").innerHTML=`<div style="font-size:12px;color:#ccc">${visibleCount} carte(s) affichée(s) - ${hiddenCount} masquée(s)</div>`;
+  let calc=calcScores(); document.getElementById("scoreDisplay").innerText=calc.grandTotal; document.getElementById("totalScore").innerText="Total = Permanentes cochées dans le détail : "+calc.grandTotal;
+  let detailEl=document.getElementById("detailBox"); document.getElementById("detailBtnText").innerText=showDetail?"Masquer le détail des cartes comptabilisées":"Voir le détail des cartes comptabilisées";
+  if(showDetail){ detailEl.style.display="block"; let rows=`<div style="font-size:12px;color:#666;margin-bottom:8px">✅ Cochée = comptée dans le gros total &nbsp; | &nbsp; ⬜ Décochée = ne compte plus</div>`; if(calc.details.length===0) rows+=`<div style="text-align:center;color:#888;padding:8px">Aucune Permanente avec score pour l'instant.</div>`; else { rows+=`<div style="font-weight:bold;margin-bottom:6px">📋 Permanentes :</div>`; calc.details.forEach(d=>{ rows+=`<div class="detailRow ${d.counted?"":"off"}"><input type="checkbox" ${d.counted?"checked":""} onchange="toggleCountedCard(${d.ci}, event)"><span>${d.name}</span><b>${d.score}</b></div>`; }); } rows+=`<div style="margin-top:10px;padding:10px;background:#e6fffa;border-radius:8px;text-align:center;font-weight:bold">TOTAL = ${calc.grandTotal}</div>`; detailEl.innerHTML=rows; } else { detailEl.style.display="none"; }
+  let visEl=document.getElementById("visBox"); document.getElementById("visBtnText").innerText=showVis?"Masquer la liste des cartes affichées / masquées":"Gérer les cartes affichées / masquées";
+  if(showVis){ visEl.style.display="block"; let vrows=`<div style="font-size:12px;color:#666;margin-bottom:8px">✅ Cochée = carte affichée dans ton tableau &nbsp; | &nbsp; ⬜ Décochée = carte masquée, ne parasite plus<br><button onclick="showAllCards()" style="background:#2a9d8f;color:white;padding:6px;margin:6px 0">✅ Tout afficher</button><button onclick="hideAllCards()" style="background:#666;color:white;padding:6px">⬜ Tout masquer</button></div>`; vrows+=`<div style="font-weight:bold;margin-bottom:6px">📋 Toutes mes cartes (${cards.length}) :</div>`; cards.forEach((c,ci)=>{ let s=c.sides && c.sides[c.side||0]; let label=c.local ? c.name+" - Local - Total "+localTotal(c) : c.gloire ? c.name+" - Gloire - Total "+gloireTotal(c) : c.phases ? c.name+" - "+c.phases[c.phaseIdx||0].name+" (Phase "+((c.phaseIdx||0)+1)+"/"+c.phases.length+")" : (s? s.name : c.name); let catTag=c.cat==="perm"?"Permanente":c.cat==="stock"?"Stock":c.isCustomCat?c.cat:(isScoreCard(c)?"Cartes à score":"Autre"); let isVisible=!c.hidden; vrows+=`<div class="visRow ${isVisible?"":"off"}"><input type="checkbox" ${isVisible?"checked":""} onchange="toggleVisCard(${ci}, event)"><span>${label}</span><span class="visTag">${catTag}</span></div>`; }); visEl.innerHTML=vrows; } else { visEl.style.display="none"; }
+  let html=""; data.chain.forEach((n,i)=>{ let icon=n.type==="circle"?(n.done?"🏅":"○"):(n.done?"✕":"□"); let cls=n.type; if(n.locked) cls+=" locked"; if(n.ext && n.ext.startsWith("Terres Lointaines")) cls+=" tl"; let ms=n.manualScore||""; let msClass=ms!==""?"manualInput has":"manualInput"; html+=`<div class="node ${cls} ${n.done?"done":""}"><div class="shape" onclick="toggleNode(${i})">${icon}</div><small onclick="toggleNode(${i})">${n.label}${n.locked && i!==0?" 🔒 auto":""}${n.locked && i===0?" 🔒":""}</small><input class="${msClass}" value="${ms}" placeholder="Score" onchange="saveChainScore(${i}, this.value)" onclick="event.stopPropagation()"></div>${i<data.chain.length-1?`<span class="arrow">›</span>`:""}`; });
+  document.getElementById("chain").innerHTML=html;
+  let chooseHtml=""; data.chain.forEach((n,i)=>{ if(n.type==="circle" && i!==0){ let num=Math.floor(i/2)+1; if(n.autoTL){ chooseHtml+=`<div class="chooseRow"><b>Cercle ${num}</b><select disabled><option>Terres Lointaines 2 (auto)</option></select></div>`; } else { let opts=EXTENSIONS.map(e=>{ if(e==="Terres Lointaines 2") return ""; let used=data.chain.some((o,oi)=> oi!==i && o.type==="circle" && o.ext===e && e!=="— Pas encore choisi —"); return `<option value="${e}" ${n.ext===e?"selected":""} ${used?"disabled":""}>${e}${used?" (déjà utilisé)":""}</option>`; }).join(""); chooseHtml+=`<div class="chooseRow"><b>Cercle ${num}</b><select onchange="setExt(${i}, this.value)">${opts}</select></div>`; } } });
+  document.getElementById("chooseList").innerHTML=chooseHtml;
+  let doneScores=data.chain.filter(n=>n.type==="circle" && n.done).length; let donePurges=data.chain.filter(n=>n.type==="square" && n.done).length;
+  document.getElementById("chainDetail").innerHTML=`✅ Scores cochés : <b>${doneScores} / 11</b> | 🗑️ Purges cochées : <b>${donePurges} / 10</b> | Total Permanentes cochées : <b>${calc.grandTotal}</b>`;
+  document.getElementById("purgeList").innerHTML=data.purgeList.map((p,i)=>`<div class="purgeItem"><input type="checkbox" ${p.done?"checked":""} onchange="togglePurgeItem(${i})"><span style="${p.done?"text-decoration:line-through;opacity:0.6":""}">${p.name}</span><button onclick="delPurge(${i})" style="width:36px;background:#e76f51;color:white;padding:4px">✕</button></div>`).join("");
+  let visible=cards.filter(c=>{ if(c.hidden) return false; if(filter==="all") return true; if(filter==="perm") return c.cat==="perm"; if(filter==="stock") return c.cat==="stock" || (c.sides && c.sides.some(s=>s.type==="track" && !s.scoreIsTotal && c.cat==="perm" && c.name.toLowerCase().includes("export"))); if(filter==="score") return isScoreCard(c) || c.isScoreCat; if(filter==="other") return c.cat==="other" && !isScoreCard(c) && !c.isScoreCat; return true; });
+  let listEl=document.getElementById("list"); listEl.className=viewMode==="mosaic"?"mosaic":"";
+  let expEl=document.getElementById("expanded");
+  if(viewMode==="mosaic" && expandedId!==null && expandedId!==undefined && cards[expandedId] && !cards[expandedId].hidden){ expEl.innerHTML=`<div class="expandedWrap"><div style="background:#e9c46a;color:#222;padding:10px;border-radius:10px;text-align:center;font-weight:bold;margin-bottom:8px">👆 Carte ouverte - Clique sur ❌ pour refermer et revenir à la mosaïque</div>${renderFullCard(cards[expandedId], expandedId)}<button onclick="closeExpanded()" style="background:#222;color:white">❌ Fermer cette carte</button></div>`; } else { expEl.innerHTML=""; }
+  if(visible.length===0) listEl.innerHTML=`<div style="text-align:center;color:#aaa;padding:12px">${hiddenCount>0?"Tout est masqué. Ouvre '👁️ Gérer les cartes affichées / masquées' et recoche les cartes que tu veux revoir.":"Aucune carte dans cette catégorie."}</div>`;
+  else if(viewMode==="mosaic"){
+    listEl.innerHTML=visible.map((c)=>{ let ci=cards.indexOf(c); let prog=getProgress(c); let pct=prog.total?Math.round(prog.done/prog.total*100):0; let catLabel=c.cat==="perm"?"Permanente":c.cat==="stock"?"📦 Stock":c.isCustomCat?c.cat:(isScoreCard(c)?"⭐ Cartes à score":"🃏 Autre"); let isOpen=expandedId===ci; return `<div class="card ${isOpen?"":""}" onclick="openCard(${ci})" style="${isOpen?"border:3px solid #e9c46a":""}"><div style="font-size:10px;color:#888">${catLabel}</div><h3>${prog.label}</h3><div class="mosaicMini">${prog.done} / ${prog.total} - Total carte ${prog.score} 🏅</div><div class="mosaicProgress"><div class="mosaicProgressFill" style="width:${pct}%"></div></div><div style="font-size:11px;text-align:center;color:#2a9d8f;font-weight:bold">👆 Cliquer pour ouvrir</div></div>`; }).join("");
+  } else { listEl.innerHTML=visible.map((c)=>{ let ci=cards.indexOf(c); return renderFullCard(c, ci); }).join(""); }
 }
-function openCard(id){ openId = (openId===id?null:id); render(); }
-function toggleCheck(id,i){ let c=cards.find(x=>x.id===id); c.checks[i]=!c.checks[i]; render(); }
-function changeStock(id,d){ let c=cards.find(x=>x.id===id); c.units=Math.max(0,Math.min(c.max,c.units+d)); render(); }
-function editCircle(id,i,el){ event.stopPropagation(); let c=cards.find(x=>x.id===id); let inp=document.createElement("input"); inp.type="number"; inp.value=c.circles[i]||""; inp.placeholder="0"; el.innerHTML=""; el.appendChild(inp); inp.focus(); inp.onblur=()=>{c.circles[i]=+inp.value||0; render();}; inp.onkeydown=e=>{if(e.key==="Enter") inp.blur();}; }
-function toggleVisible(id){ if(!id) return; let c=cards.find(x=>x.id==id); c.visible=!c.visible; render(); }
-function openAdd(){ document.getElementById("addModal").classList.add("show"); }
-function closeAdd(){ document.getElementById("addModal").classList.remove("show"); }
-function saveAdd(){
- let name=document.getElementById("fName").value.trim()||"Nouvelle carte";
- let catSel=document.getElementById("fCat").value;
- let newCat=document.getElementById("fNewCat").value.trim();
- let cat = catSel==="__NEW__" ? (newCat||"Nouvelle catégorie") : catSel;
- let isNewCat = catSel==="__NEW__";
- if(isNewCat && !cats.includes(cat)){ cats.push(cat); }
- let sub=document.getElementById("fSub").value;
- let count=+document.getElementById("fCount").value||4;
- let rule=+document.getElementById("fRule").value||0;
- let sym=document.getElementById("fSym").value.trim()||"✓";
- let c={id:Date.now(),name,cat,sub,rule,sym,visible:true};
- // Si nouvelle catégorie → score toujours LOCAL : on ne met jamais en Permanente
- if(c.cat==="Permanente" && !isNewCat){ c.checks=Array(count).fill(false); c.active=true; }
- else if(sub==="gloire"){ c.circles=Array(count).fill(0); }
- else if(sub==="stock"){ c.max=count; c.units=0; }
- else { c.checks=Array(count).fill(false); }
- // Si nouvelle catégorie, on force cat custom et score local (jamais global)
- if(isNewCat){ c.cat=cat; }
- cards.push(c); activeTab=cat; closeAdd(); render();
-}
+function setExt(i, val){ let oldVal=data.chain[i].ext; if(oldVal==="Terres Lointaines 1"){ let ni=i+2; if(data.chain[ni] && data.chain[ni].autoTL){ data.chain[ni].ext="— Pas encore choisi —"; data.chain[ni].label="— Pas encore choisi —"; data.chain[ni].autoTL=false; data.chain[ni].locked=false; } } data.chain[i].ext=val; data.chain[i].label=val; data.chain[i].autoTL=false; data.chain[i].locked=false; if(val==="Terres Lointaines 1"){ let ni=i+2; if(ni < data.chain.length){ data.chain[ni].ext="Terres Lointaines 2"; data.chain[ni].label="Terres Lointaines 2"; data.chain[ni].autoTL=true; data.chain[ni].locked=true; alert("🌍 Terres Lointaines : le suivant est bloqué sur le 2."); } else { alert("⚠️ Pas de place pour le 2 après."); data.chain[i].ext="— Pas encore choisi —"; data.chain[i].label="— Pas encore choisi —"; } } saveLocal(); }
+function toggleNode(i){ data.chain[i].done=!data.chain[i].done; let n=data.chain[i]; if(n.done){ if(n.type==="circle") alert("🏅 Coché :\n"+n.label); else alert("🗑️ Purge cochée :\n"+n.label); } saveLocal(); }
+function addPurge(){ let n=document.getElementById("purgeInput").value.trim(); if(!n) return alert("Mets un nom"); data.purgeList.push({name:n,done:false}); document.getElementById("purgeInput").value=""; saveLocal(); }
+function togglePurgeItem(i){ data.purgeList[i].done=!data.purgeList[i].done; saveLocal(); }
+function delPurge(i){ data.purgeList.splice(i,1); saveLocal(); }
+function flip(ci){ cards[ci].side=cards[ci].side==0?1:0; saveLocal(); }
+function togglePalier(ci,idx){ let s=cards[ci].sides[cards[ci].side||0]; s.checked[idx]=!s.checked[idx]; saveLocal(); }
+function toggleCase(ci,idx){ let s=cards[ci].sides[cards[ci].side||0]; s.checked[idx]=!s.checked[idx]; saveLocal(); }
+function toggleSimple(ci,idx){ let s=cards[ci].sides[0]; s.checked[idx]=!s.checked[idx]; saveLocal(); }
+function toggleUnlock(ci){ let s=cards[ci].sides[cards[ci].side||0]; if(!s.unlock) return; s.unlock.checked=!s.unlock.checked; if(s.unlock.checked) alert("🏆 DÉBLOQUÉ ! Carte 135 - État Vassal"); saveLocal(); }
+function resetSide(ci){ let s=cards[ci].sides[cards[ci].side||0]; if(s.type==="track"){ s.total=0; s.effects.forEach(e=>e.used=false);} else if(s.type==="simple" || s.type==="cases"){ s.checked=s.checked.map(()=>false); } else { s.checked=s.checked.map(()=>false); if(s.unlock) s.unlock.checked=false; } saveLocal(); }
+function setTotal(ci, n){ let s=cards[ci].sides[cards[ci].side||0]; let oldTotal=s.total; s.total=n; if(s.total>= (s.max||999) && oldTotal < (s.max||999)) alert("🏆 MAXIMUM ATTEINT ! Mets la carte sur son verso."); saveLocal(); }
+function addBarrel(ci,n){ let s=cards[ci].sides[cards[ci].side||0]; let max=s.max; if(max!==null && max!==undefined && max!=="" && s.total>=max && n>0){ alert("⛔ MAXIMUM ATTEINT ("+max+") !\n\n➡️ Mets la carte sur son verso."); return; } let oldTotal=s.total; let newTotal=Math.max(0, s.total+n); if(max!==null && max!==undefined && max!=="" && newTotal>max){ newTotal=max; alert("⚠️ Maximum atteint : "+max+"\n\n➡️ Mets la carte sur son verso."); } s.total=newTotal; s.effects.forEach(e=>{ if(oldTotal<e.need && s.total>=e.need){ if(e.need===max && max!==null){ alert("🏆 MAXIMUM ATTEINT !\n\n"+e.need+" "+(s.unit||"")+" sur "+s.name+"\n\n➡️ Mets la carte sur son verso."); } else { alert("🎉 OBJECTIF ATTEINT !\n\n"+e.need+" "+(s.unit||"")+" sur "+s.name+"\n\n"+e.text); } } }); if(max && s.total>=max && oldTotal<max && !s.effects.some(e=>e.need===max)) alert("🏆 MAXIMUM ATTEINT !\n\n➡️ Mets la carte sur son verso."); saveLocal(); }
+function toggleUsed(ci,ei){ let s=cards[ci].sides[cards[ci].side||0]; s.effects[ei].used=!s.effects[ei].used; saveLocal(); }
+function delCard(ci){ if(confirm("Supprimer définitivement cette carte ?")){ cards.splice(ci,1); if(expandedId===ci) expandedId=null; saveLocal(); } }
+function saveFile(){ let blob=new Blob([JSON.stringify(data)],{type:"text/plain"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="feudal-royaume.txt"; a.click(); alert("Fichier feudal-royaume.txt téléchargé !"); }
+function loadFile(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ try{ let loaded=JSON.parse(r.result); if(loaded.cards){ data=loaded; cards=data.cards; filter=data.filter||"all"; showHidden=data.showHidden||false; showDetail=data.showDetail||false; showVis=data.showVis||false; viewMode=data.view||"list"; expandedId=data.expanded||null; if(data.chain){ data.chain[0].label="Feudal Kingdom"; data.chain[0].ext="Feudal Kingdom"; data.chain[0].locked=true; } } else { data.cards=loaded; cards=loaded; } saveLocal(); alert("✅ Chargé sans effacer !"); }catch(err){ alert("Fichier invalide"); } }; r.readAsText(f); }
 render();
 </script>
 </body>
