@@ -371,9 +371,10 @@ function calcScores(){
     let s=c.sides[c.side||0];
     if(!s) return;
     let sc=0; let show=false;
-    if(s.type==="score"){
-      let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; });
-      if(maxChecked>=0) sc=s.base+(s.scores[maxChecked]||0);
+if(s.type==="score"){
+  let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; });
+  if(maxChecked>=0) sc=s.base+(s.scores[maxChecked]||0);
+  else if(s.base>0) sc=s.base;
       if(s.scores && s.scores.every(v=>v===0)) sc=0;
       if(sc!==0 || (s.checked && s.checked.some(Boolean))) show=true;
     } else if(s.type==="cases" && s.baseScore){
