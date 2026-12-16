@@ -367,12 +367,17 @@ function toggleNode(i){ data.chain[i].done=!data.chain[i].done; saveLocal(); }
 function addPurge(){ let n=document.getElementById("purgeInput").value.trim(); if(!n) return alert("Mets un nom"); data.purgeList.push({name:n,done:false}); document.getElementById("purgeInput").value=""; saveLocal(); }
 function togglePurgeItem(i){ data.purgeList[i].done=!data.purgeList[i].done; saveLocal(); }
 function delPurge(i){ data.purgeList.splice(i,1); saveLocal(); }
-function flip(ci){ cards[ci].side=cards[ci].side==0?1:0; saveLocal(); showDetail(ci); }
-function togglePalier(ci,idx){ let s=cards[ci].sides[cards[ci].side||0]; s.checked[idx]=!s.checked[idx]; saveLocal(); showDetail(ci); }
-function toggleCase(ci,idx){ let s=cards[ci].sides[cards[ci].side||0]; s.checked[idx]=!s.checked[idx]; saveLocal(); showDetail(ci); }
-function toggleLocal(ci,idx){ cards[ci].local.checked[idx]=!cards[ci].local.checked[idx]; saveLocal(); showDetail(ci); }
-function resetLocal(ci){ cards[ci].local.checked=cards[ci].local.checked.map(()=>false); saveLocal(); showDetail(ci); }
-function toggleSimple(ci,idx){ let s=cards[ci].sides[0]; s.checked[idx]=!s.checked[idx]; saveLocal(); showDetail(ci); }
+function saveLocalNoRender(){
+  data.cards=cards; data.filter=filter; data.view=view; data.showHidden=showHidden; data.showDetail=showDetail; data.showVis=showVis;
+  localStorage.setItem("fk_v11", JSON.stringify(data));
+  document.getElementById("status").innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString();
+}
+function flip(ci){ cards[ci].side=cards[ci].side==0?1:0; saveLocal(); }
+function togglePalier(ci,idx){ let s=cards[ci].sides[cards[ci].side||0]; s.checked[idx]=!s.checked[idx]; saveLocalNoRender(); let el=window.event.target.closest('.box'); if(el) el.classList.toggle('done', s.checked[idx]); }
+function toggleCase(ci,idx){ let s=cards[ci].sides[cards[ci].side||0]; s.checked[idx]=!s.checked[idx]; saveLocalNoRender(); let el=window.event.target.closest('.caseBox'); if(el){ el.classList.toggle('done', s.checked[idx]); el.innerText = s.checked[idx] ? '✓' : s.icons[idx]; } }
+function toggleLocal(ci,idx){ cards[ci].local.checked[idx]=!cards[ci].local.checked[idx]; saveLocalNoRender(); let el=window.event.target.closest('.caseBox'); if(el){ let c=cards[ci]; el.classList.toggle('done', c.local.checked[idx]); el.innerText = c.local.checked[idx] ? '✓' : c.local.icons[idx]; } }
+function resetLocal(ci){ cards[ci].local.checked=cards[ci].local.checked.map(()=>false); saveLocal(); }
+function toggleSimple(ci,idx){ let s=cards[ci].sides[0]; s.checked[idx]=!s.checked[idx]; saveLocalNoRender(); let el=window.event.target.closest('.caseBox'); if(el){ el.classList.toggle('done', s.checked[idx]); el.innerText = s.checked[idx] ? '✓' : s.icons[idx]; } }
 function toggleUnlock(ci){ let s=cards[ci].sides[cards[ci].side||0]; if(!s.unlock) return; s.unlock.checked=!s.unlock.checked; saveLocal(); }
 function resetSide(ci){ let s=cards[ci].sides[cards[ci].side||0]; if(s.type==="track"){ s.total=0; s.effects.forEach(e=>e.used=false);} else { s.checked=s.checked.map(()=>false); if(s.unlock) s.unlock.checked=false; } saveLocal(); }
 function setTotal(ci,n){ let s=cards[ci].sides[cards[ci].side||0]; s.total=n; saveLocal(); }
