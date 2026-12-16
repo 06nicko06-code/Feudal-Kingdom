@@ -127,7 +127,7 @@
 <script>
 const EXTENSIONS = ["— Pas encore choisi —","Piliers - Peste Noire","Piliers - Invasion","Piliers - Revanche de la Nature","Exploration","Adventures","Marchands","Forêts des Brigands","Ambitions","Terres Lointaines 1","Terres Lointaines 2"];
 function buildChain(){ let c=[]; c.push({type:"circle", label:"Feudal Kingdom", ext:"Feudal Kingdom", done:false, locked:true, manualScore:""}); for(let i=1;i<=10;i++){ c.push({type:"square", label:"Purge "+i, done:false, manualScore:""}); c.push({type:"circle", label:"— Pas encore choisi —", ext:"— Pas encore choisi —", done:false, locked:false, autoTL:false, manualScore:""}); } return c; }
-let data = JSON.parse(localStorage.getItem("fk_v10")||"null");
+let data = JSON.parse(localStorage.getItem("fk_v11")||"null");
 if(!data){
   let old=null; try{ old=JSON.parse(localStorage.getItem("fk_v9")||"null"); }catch(e){}
   if(old && old.chain) data={ kingdomName:old.kingdomName||"", manual:old.manual||0, chain:old.chain, purgeList:old.purgeList||[], cards:old.cards||null, filter:"all", showHidden:false, showDetail:false, showVis:false };
