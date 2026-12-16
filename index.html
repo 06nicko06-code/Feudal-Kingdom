@@ -471,7 +471,7 @@ function renderFullCard(c, ci){
     let boxes=s.checked.map((v,idx)=>`<div class="box ${v?"done":""}" onclick="toggleSimple(${ci},${idx})">${idx+1}${v?" ✓":""}</div>`).join("");
     return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="boxes">${boxes}</div><div class="score">${s.checked.filter(Boolean).length}/${s.checked.length} cochées</div>${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
   } else {
-    let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; }); let checkedVal=maxChecked>=0?s.scores[maxChecked]:0; let score=maxChecked>=0?s.base+checkedVal:0; if(s.scores && s.scores.every(v=>v===0)) score=0;
+    let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; }); let checkedVal=maxChecked>=0?s.scores[maxChecked]:0; let score=maxChecked>=0?s.base+checkedVal:s.base; if(s.scores && s.scores.every(v=>v===0)) score=0;
     let boxes=s.scores.map((sc,idx)=>`<div class="box ${s.checked[idx]?"done":""}" onclick="togglePalier(${ci},${idx})"><small>${s.costs[idx]||""} ${s.icon||""}</small>${sc}${s.checked[idx]?" ✓":""}</div>`).join("");
     let unlockHtml=""; if(s.unlock){ unlockHtml=`<div class="box unlock ${s.unlock.checked?"done":""}" onclick="toggleUnlock(${ci})" style="width:100%"><small>${s.unlock.cost} ${s.icon} - DÉBLOQUE</small>➡️ Carte 135 - État Vassal ${s.unlock.checked?" ✓ DÉBLOQUÉE":""}</div>`; }
     let scoreText=s.base?`Score : ${s.base} + ${checkedVal} = ${score}`:`Score actuel : ${score}`;
