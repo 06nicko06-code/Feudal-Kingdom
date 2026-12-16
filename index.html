@@ -376,7 +376,11 @@ function calcScores(){
 function getProgress(c){
   if(c.local){ let done=c.local.checked.filter(Boolean).length; return {done, total:c.local.checked.length, label:c.name, score:localTotal(c)}; }
   if(c.gloire){ let done=c.gloire.circles.filter(cc=>cc.done).length; return {done, total:c.gloire.circles.length, label:c.name, score:gloireTotal(c)}; }
-  if(c.phases){ let ph=c.phases[c.phaseIdx||0]; let done=ph.checked.filter(Boolean).length; return {done, total:ph.icons.length, label:ph.name+" - Phase "+((c.phaseIdx||0)+1)+"/"+c.phases.length, score:ph.score}; }
+  if(c.phases){ let ph=c.phases[c.phaseIdx||0]; let done=ph.checked.filter(Boolean).length; 
+    // MODE PRISON / Cartes à score : 2 par case cochée
+    // MODE BOUSSOLE : score fixe par phase
+    let phaseScore = (ph.scorePer ? ph.scorePer * done : ph.score);
+    return {done, total:ph.icons.length, label:ph.name+" - Phase "+((c.phaseIdx||0)+1)+"/"+c.phases.length, score:phaseScore}; }
   let s=c.sides[c.side||0]; if(!s) return {done:0,total:1,label:"",score:0};
   if(s.type==="cases"){ return {done:s.checked.filter(Boolean).length, total:s.checked.length, label:s.name, score:s.baseScore||0}; }
   if(s.type==="score"){ let mc=-1; s.checked.forEach((v,i)=>{if(v) mc=i;}); return {done:mc+1,total:s.checked.length,label:s.name,score:mc>=0?(s.base+(s.scores[mc]||0)):0}; }
