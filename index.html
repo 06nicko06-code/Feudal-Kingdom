@@ -60,15 +60,16 @@ select{border:1px solid #ccc}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .tab{flex:1;padding:10px;border-radius:10px;background:#2a2a4a;color:white;cursor:pointer;text-align:center;font-weight:bold}
 .tab.active{background:#2a9d8f}
+/* 1ERE VERSION MOSAIQUE - propre, avec jauge */
 .viewTabs{display:flex;gap:6px;margin-bottom:10px}
 .viewTab{flex:1;padding:10px;border-radius:10px;background:#2a2a4a;color:white;cursor:pointer;text-align:center;font-weight:bold}
 .viewTab.active{background:#e9c46a;color:#222}
-.mosaic #list{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;align-content:flex-start}
-.mosaic #list .card{width:calc(20% - 5px);flex:none;height:auto;align-self:flex-start;margin-bottom:0}
-.mosaic #list .card .boxes{flex-wrap:wrap}
-.mosaic #list .card{padding:8px;margin-bottom:0;font-size:12px}
-.mosaic #list .card h3{font-size:13px}
-.mosaic #list .card p{display:none}
+.mosaic #list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:start}
+.mosaic #list .card{padding:10px;margin-bottom:0;height:auto}
+.mosaic #list .card h3{font-size:14px}
+.mosaic #list .card p{font-size:11px}
+.mosaic #list .card .box{width:44px;min-height:44px;font-size:13px}
+.mosaic #list .card .caseBox{width:38px;height:38px;font-size:14px}
 .quick{background:#fffbe6;color:#222;padding:12px;border-radius:12px;margin-top:12px;border:3px dashed #e9c46a}
 .quick textarea{min-height:110px;border:1px solid #ccc;font-size:14px}
 .hideBtn{background:#666;color:white}
@@ -86,17 +87,6 @@ select{border:1px solid #ccc}
 .visRow span{flex:1}
 .visRow.off{opacity:0.45}
 .visTag{font-size:11px;padding:2px 6px;border-radius:6px;background:#eee}
-/* MOSAIQUE PROPRE AVEC JAUGE */
-.mosaic #list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:start}
-.mosaic #list .card{padding:10px;margin-bottom:0;height:auto}
-.mosaic #list .card h3{font-size:14px;line-height:1.2}
-.mosaic #list .card p{font-size:11px}
-.mosaic #list .card .bar{display:block !important}
-.mosaic #list .card .barFill{display:block !important}
-.mosaic #list .card .boxes{justify-content:flex-start}
-.mosaic #list .card .box{width:44px;min-height:44px;font-size:13px}
-.mosaic #list .card .caseBox{width:38px;height:38px;font-size:14px}
-.mosaic #list .card .eff{display:none}
 </style>
 </head>
 <body>
@@ -123,7 +113,7 @@ select{border:1px solid #ccc}
 <button class="save" onclick="saveFile()">💾 SAUVEGARDER EN FICHIER</button>
 <label class="load">📂 CHARGER MON FICHIER<input type="file" accept=".txt,.json" style="display:none" onchange="loadFile(event)"></label>
 <div class="tabs"><div class="tab active" id="tabAll" onclick="setFilter('all')">Tout</div><div class="tab" id="tabPerm" onclick="setFilter('perm')">Permanentes</div><div class="tab" id="tabStock" onclick="setFilter('stock')">Stocks</div><div class="tab" id="tabScore" onclick="setFilter('score')">Cartes à score</div><div class="tab" id="tabOther" onclick="setFilter('other')">Autres</div></div>
-<div class="viewTabs"><div class="viewTab active" id="viewList" onclick="setView('list')">📜 Liste - 1 par ligne</div><div class="viewTab" id="viewMosaic" onclick="setView('mosaic')">🔲 Mosaïque - 5 par ligne</div></div>
+<div class="viewTabs"><div class="viewTab active" id="viewList" onclick="setView('list')">📜 Liste - 1 par ligne</div><div class="viewTab" id="viewMosaic" onclick="setView('mosaic')">🔲 Mosaïque - 3 par ligne</div></div>
 <div id="expanded"></div>
 <div id="list"></div>
 <div class="quick">
@@ -321,17 +311,19 @@ let hideBtn=`<button class="${c.hidden?"showBtn":"hideBtn"}" onclick="toggleHide
 let hiddenLabel=c.hidden?`<div style="background:#666;color:white;font-size:12px;text-align:center;padding:4px;border-radius:6px;margin-bottom:6px">👁️ CARTE MASQUÉE</div>`:"";
 if(c.local){
 let done=c.local.checked.filter(Boolean).length; let sc=c.local.base + done * c.local.per;
+let pct=c.local.icons.length?Math.round(done/c.local.icons.length*100):0;
 let boxes=c.local.icons.map((ic,idx)=>`<div class="caseBox ${c.local.checked[idx]?"done":""}" onclick="toggleLocal(${ci},${idx})">${c.local.checked[idx]?"✓":ic}</div>`).join("");
-return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${done} / ${c.local.icons.length} - Score local : <b>${sc}</b></div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
+return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div class="bar"><div class="barFill" style="width:${pct}%"></div></div><div style="font-size:13px;text-align:center;margin-top:8px">${done} / ${c.local.icons.length} - ${pct}% - Score local : <b>${sc}</b></div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
 }
 if(s.type==="cases"){
 let icons=s.icons||[]; let boxes=icons.map((ic,idx)=>`<div class="caseBox ${s.checked[idx]?"done":""}" onclick="toggleCase(${ci},${idx})">${s.checked[idx]?"✓":ic}</div>`).join("");
-let doneCount=s.checked.filter(Boolean).length; let baseTxt=s.baseScore?`<div style="font-size:13px;text-align:center;margin-top:4px">Score : ${s.baseScore} + ${doneCount} = <b>${s.baseScore+doneCount}</b></div>`:"";
-return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${icons.length} cases</div>${baseTxt}${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
+let doneCount=s.checked.filter(Boolean).length; let pct=icons.length?Math.round(doneCount/icons.length*100):0;
+let baseTxt=s.baseScore?`<div style="font-size:13px;text-align:center;margin-top:4px">Score : ${s.baseScore} + ${doneCount} = <b>${s.baseScore+doneCount}</b></div>`:"";
+return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div class="bar"><div class="barFill" style="width:${pct}%"></div></div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${icons.length} - ${pct}%</div>${baseTxt}${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
 }
 if(s.type==="track"){
 let unit=s.unit||""; let max=s.max; let isFull=max!==null && max!==undefined && max!=="" && s.total>=max; let pct=max?Math.min(100, Math.round(s.total/max*100)):0;
-let cochesHtml=""; if(max && max<=20){ cochesHtml=`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0">`; for(let k=0;k<max;k++){ cochesHtml+=`<div class="caseBox ${k < s.total ? "done":""}" onclick="setTotal(${ci},${k+1})">${k < s.total ? "⚔️" : "○"}</div>`; } cochesHtml+=`</div>`; } else if(max){ cochesHtml=`<div class="bar"><div class="barFill ${isFull?"full":""}" style="width:${pct}%"></div></div><div style="font-size:13px;text-align:center">${s.total} / ${max} ${unit}</div>`; }
+let cochesHtml=""; if(max && max<=20){ cochesHtml=`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0">`; for(let k=0;k<max;k++){ cochesHtml+=`<div class="caseBox ${k < s.total ? "done":""}" onclick="setTotal(${ci},${k+1})">${k < s.total ? "⚔️" : "○"}</div>`; } cochesHtml+=`</div>`; } else if(max){ cochesHtml=`<div class="bar"><div class="barFill ${isFull?"full":""}" style="width:${pct}%"></div></div><div style="font-size:13px;text-align:center">${s.total} / ${max} ${unit} - ${pct}%</div>`; }
 let stepBtns=`<button class="mini" style="background:#2a9d8f;color:white" ${isFull?"disabled":""} onclick="addBarrel(${ci},1)">+1</button><button class="mini" style="background:#e9c46a" ${isFull?"disabled":""} onclick="addBarrel(${ci},5)">+5</button>`; if((s.step||[]).includes(2)) stepBtns+=`<button class="mini" style="background:#f4a261;color:white" ${isFull?"disabled":""} onclick="addBarrel(${ci},2)">+2</button>`;
 let effHtml=(s.effects||[]).map((e,ei)=>{ let unlocked=s.total>=e.need; return `<div class="eff ${unlocked?"unlocked":""} ${e.used?"used":""}"><input type="checkbox" ${e.used?"checked":""} ${!unlocked?"disabled":""} onchange="toggleUsed(${ci},${ei})" style="width:22px;height:22px"><div><b>${e.need} ${unit} :</b> ${e.text}</div></div>`; }).join("");
 let maxBox=isFull?`<div class="maxBox">🏆 MAX atteint (${max}) ! Mets la carte sur son verso.</div>`:"";
@@ -339,10 +331,11 @@ let fixedTxt=s.fixedScore>0?`<div style="text-align:center;font-weight:bold;colo
 return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}${fixedTxt}<div style="font-size:20px;font-weight:bold;text-align:center;margin:8px 0">${s.total} ${unit} ${max?` / ${max}`:""}</div>${cochesHtml}<div style="display:flex;gap:6px"><button class="mini" style="background:#ddd" onclick="addBarrel(${ci},-1)">-1</button>${stepBtns}</div><div style="display:flex;gap:6px"><button class="mini" style="background:#ddd" onclick="resetSide(${ci})">↩ 0</button></div>${maxBox}${effHtml}${hideBtn}<button onclick="delCard(${ci})" style="background:#e76f51;color:white;margin-top:8px">🗑 Supprimer</button></div>`;
 } else {
 let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; }); let checkedVal=maxChecked>=0?s.scores[maxChecked]:0; let score=maxChecked>=0?s.base+checkedVal:s.base; if(s.scores && s.scores.every(v=>v===0)) score=0;
+let pct=s.scores.length?Math.round(s.checked.filter(Boolean).length/s.scores.length*100):0;
 let boxes=s.scores.map((sc,idx)=>`<div class="box ${s.checked[idx]?"done":""}" onclick="togglePalier(${ci},${idx})"><small>${s.costs[idx]||""} ${s.icon||""}</small>${sc}${s.checked[idx]?" ✓":""}</div>`).join("");
 let unlockHtml=""; if(s.unlock){ unlockHtml=`<div class="box unlock ${s.unlock.checked?"done":""}" onclick="toggleUnlock(${ci})" style="width:100%"><small>${s.unlock.cost} ${s.icon} - DÉBLOQUE</small>➡️ Carte 135 ${s.unlock.checked?" ✓ DÉBLOQUÉE":""}</div>`; }
 let scoreText=s.base?`Score : ${s.base} + ${checkedVal} = ${score}`:`Score actuel : ${score}`; if(s.scores && s.scores.every(v=>v===0)) scoreText=`Progression : ${s.checked.filter(Boolean).length} / ${s.scores.length}`;
-return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div class="boxes">${boxes}</div>${unlockHtml}<div class="score" style="margin-top:8px">${scoreText}</div>${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
+return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div class="boxes">${boxes}</div>${unlockHtml}<div class="bar"><div class="barFill" style="width:${pct}%"></div></div><div style="font-size:12px;text-align:center">${pct}% rempli</div><div class="score" style="margin-top:8px">${scoreText}</div>${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer</button></div>`;
 }
 }).join("");
 }
