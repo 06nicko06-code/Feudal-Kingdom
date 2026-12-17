@@ -263,8 +263,25 @@ function saveGloireScore(ci, idx, val){ cards[ci].gloire.circles[idx].score=val;
 function resetGloire(ci){ cards[ci].gloire.circles.forEach(cc=>{ cc.done=false; cc.score=""; }); saveLocal(); }
 function gloireTotal(c){ if(!c.gloire) return 0; let t=0; c.gloire.circles.forEach(cc=>{ if(cc.done){ let v=parseInt(cc.score); if(!isNaN(v)) t+=v; } }); return t; }
 function toggleLocalCase(ci, idx){ let l=cards[ci].local; l.checked[idx]=!l.checked[idx]; saveLocal(); }
-function resetLocal(ci){ let l=cards[ci].local; l.checked=l.checked.map(()=>false); saveLocal(); }
-function localTotal(c){ if(!c.local) return 0; let done=c.local.checked.filter(Boolean).length; return (c.local.base||0)+done*(c.local.per||0); }
+function resetLocal(ci){
+  let c = cards[ci];
+  let s = c.sides && c.sides[c.side||0];
+  if(s && s.type==="track"){ s.total = 0; }
+  else if(c.local && c.local.checked){ c.local.checked = c.local.checked.map(()=>false); }
+  saveLocal();
+}
+function localTotal(c){
+  if(!c.local) return 0;
+  // STOCKAGE : compteur track, score = base + total x per
+  let s = c.sides && c.sides[c.side||0];
+  if(s && s.type==="track"){
+    return (c.local.base||0) + (s.total||0) * (c.local.per||0);
+  }
+  // Ancien mode cases, pour les autres cartes Local
+  if(!c.local.checked) return (c.local.base||0);
+  let done = c.local.checked.filter(Boolean).length;
+  return (c.local.base||0) + done * (c.local.per||0);
+}
 function quickAdd(){
   let txt=document.getElementById("quickInput").value.trim();
   if(!txt) return alert("Colle d'abord la ligne que je t'ai donnée");
@@ -399,19 +416,15 @@ function getProgress(c){
   if(s.type==="cases"){ return {done:s.checked.filter(Boolean).length, total:s.checked.length, label:s.name, score:s.baseScore||0}; }
   if(s.type==="score"){ let mc=-1; s.checked.forEach((v,i)=>{if(v) mc=i;}); return {done:mc+1,total:s.checked.length,label:s.name,score:mc>=0?(s.base+(s.scores[mc]||0)):0}; }
   if(s.type==="track"){ let refMax = s.max || (s.effects && s.effects.length ? Math.max(...s.effects.map(e=>e.need)) : 100); return {done:s.total, total:refMax, label:s.name, score:s.scoreIsTotal?s.total:(s.fixedScore||0)}; }
-  return {done:0,total:1,label:s.name,score:0};
-}
-function renderFullCard(c, ci){
-  let hideBtn=`<button class="${c.hidden?"showBtn":"hideBtn"}" onclick="toggleHide(${ci})">${c.hidden?"↩️ Ré-afficher cette carte":"👁️ Masquer cette carte (purgée / terminée)"}</button>`;
-  let hiddenLabel=c.hidden?`<div style="background:#666;color:white;font-size:12px;text-align:center;padding:4px;border-radius:6px;margin-bottom:6px">👁️ CARTE MASQUÉE</div>`:"";
+    if(c.local && c.sides && c.sides[c.side||0] && c.sides[c.side||0].type==="track"){
+    let s=c.sides[c.side||0];
+    let total=localTotal(c);
+    return `<div class="card"><div style="font-size:11px;color:#888">STOCKAGE - ${c.name} - Score local</div><h3>${c.name}</h3><p>${s.desc}</p><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button onclick="changeStockage(${ci},-1)" style="padding:8px 14px">-1</button><button onclick="changeStockage(${ci},1)" style="padding:8px 14px">+1</button><button onclick="changeStockage(${ci},5)" style="padding:8px 14px">+5</button></div><div style="font-size:14px;text-align:center;margin-top:10px">${s.total} marque(s) × ${c.local.per} = ${total} O</div><div style="font-size:12px;text-align:center;color:#666">Score Local seulement, pas dans le Global. Pas de limite.</div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Remettre à 0</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
+  }
   if(c.local){
     let boxes=c.local.icons.map((ic,i2)=>`<div class="caseBox ${c.local.checked[i2]?"done":""}" onclick="toggleLocalCase(${ci},${i2})">${c.local.checked[i2]?"✓":ic}</div>`).join("");
     let doneCount=c.local.checked.filter(Boolean).length; let total=localTotal(c); let baseTxt=c.local.base?`${c.local.base} + `:"";
     return `<div class="card"><div style="font-size:11px;color:#888">Score local - ${c.name} - Calcul auto</div><h3>${c.name}</h3><p>${c.sides[0].desc}</p><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${c.local.icons.length} cases cochées - ${c.local.per} 🪙 par case ${c.local.base?` - Base ${c.local.base}`:""}</div><div class="localTotal">🏅 Score sur cette carte seulement : ${baseTxt}${doneCount} × ${c.local.per} = ${total}<div style="font-size:12px;font-weight:normal;color:#666;margin-top:4px">Calcul auto. Ce score ne compte pas dans le gros total global. Il reste juste sur cette carte.</div></div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
-  }
-  if(c.gloire){
-    let total=gloireTotal(c); let nodes=c.gloire.circles.map((cc,idx)=>{ let sc=cc.score||""; let cls=sc!==""?"gloireInput has":"gloireInput"; return `<div class="gloireNode ${cc.done?"done":""}"><div class="gloireCircle" onclick="toggleGloire(${ci},${idx})">${cc.done?"🏅":"○"}</div><small>Cercle ${idx+1}</small><input class="${cls}" value="${sc}" placeholder="Score" onchange="saveGloireScore(${ci},${idx}, this.value)" onclick="event.stopPropagation()"></div>`; }).join(""); let doneCount=c.gloire.circles.filter(cc=>cc.done).length;
-    return `<div class="card"><div style="font-size:11px;color:#888">Cercles de gloire - ${c.name}</div><h3>${c.name} - 🏅 Gloire</h3><p>${c.sides[0].desc}</p><div style="font-size:12px;text-align:center;color:#666">Clique sur le cercle pour cocher. Tape ton score dans la petite case en dessous, comme pour la chaîne du haut.</div><div class="gloireGrid">${nodes}</div><div class="gloireTotal">🏅 Total sur cette carte : ${total} &nbsp; | &nbsp; ${doneCount} / ${c.gloire.circles.length} cercles cochés</div><div style="font-size:12px;text-align:center;color:#666">Ce total ne compte que sur cette carte, pas dans le score global.</div>${hideBtn}<button onclick="resetGloire(${ci})" style="background:#ddd">↩ Décocher tout + effacer scores</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
   }
 if(c.phases){
     let idx=c.phaseIdx||0; let ph=c.phases[idx];
@@ -454,6 +467,12 @@ if(c.phases){
     let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; }); let checkedVal=maxChecked>=0?s.scores[maxChecked]:0; let score=maxChecked>=0?s.base+checkedVal:0; if(s.scores && s.scores.every(v=>v===0)) score=0; let boxes=s.scores.map((sc,idx)=>`<div class="box ${s.checked[idx]?"done":""}" onclick="togglePalier(${ci},${idx})"><small>${s.costs[idx]||""} ${s.icon||""}</small>${sc}${s.checked[idx]?" ✓":""}</div>`).join(""); let unlockHtml=""; if(s.unlock){ unlockHtml=`<div class="box unlock ${s.unlock.checked?"done":""}" onclick="toggleUnlock(${ci})" style="width:100%"><small>${s.unlock.cost} ${s.icon} - DÉBLOQUE</small>➡️ Carte 135 - État Vassal ${s.unlock.checked?" ✓ DÉBLOQUÉE":""}</div>`; } let scoreText=s.base?`Score : ${s.base} + ${checkedVal} = ${score}`:`Score actuel : ${score}`; if(s.scores && s.scores.every(v=>v===0)){ scoreText=`Progression : ${s.checked.filter(Boolean).length} / ${s.scores.length} coches`; } if(c.hidden) scoreText+=" (masquée)"; if(c.counted===false) scoreText+=" (décochée dans le détail, ne compte pas)";
     return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div class="boxes">${boxes}</div>${unlockHtml}<div class="score" style="margin-top:8px">${scoreText}</div>${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
   }
+}
+  function changeStockage(ci, delta){
+  let c = cards[ci];
+  let s = c.sides[c.side||0];
+  s.total = Math.max(0, (s.total||0) + delta);
+  saveLocal();
 }
 function render(){
   document.getElementById("kingdomName").value=data.kingdomName||"";
