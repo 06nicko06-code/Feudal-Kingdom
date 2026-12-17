@@ -263,6 +263,8 @@ function saveGloireScore(ci, idx, val){ cards[ci].gloire.circles[idx].score=val;
 function resetGloire(ci){ cards[ci].gloire.circles.forEach(cc=>{ cc.done=false; cc.score=""; }); saveLocal(); }
 function gloireTotal(c){ if(!c.gloire) return 0; let t=0; c.gloire.circles.forEach(cc=>{ if(cc.done){ let v=parseInt(cc.score); if(!isNaN(v)) t+=v; } }); return t; }
 function toggleLocalCase(ci, idx){ let l=cards[ci].local; l.checked[idx]=!l.checked[idx]; saveLocal(); }
+function resetLocal(ci){ let l=cards[ci].local; l.checked=l.checked.map(()=>false); saveLocal(); }
+function localTotal(c){ if(!c.local) return 0; let done=c.local.checked.filter(Boolean).length; return (c.local.base||0)+done*(c.local.per||0); }
 function resetLocal(ci){
   let c = cards[ci];
   let s = c.sides && c.sides[c.side||0];
@@ -285,137 +287,7 @@ function localTotal(c){
 function quickAdd(){
   let txt=document.getElementById("quickInput").value.trim();
   if(!txt) return alert("Colle d'abord la ligne que je t'ai donnée");
-  let catChoice=document.getElementById("quickCat").value;
-  let newCat=document.getElementById("quickNewCat").value.trim();
-  let isNewCat = catChoice==="__NEW__";
-  let forcedCat = isNewCat ? (newCat||"Nouvelle catégorie") : (catChoice==="auto"?null:catChoice);
-  let lines=txt.split("\n").map(l=>l.trim()).filter(l=>l);
-  let added=0;
-  function applyCat(card){
-    if(!forcedCat) return card;
-    if(isNewCat){ card.cat=forcedCat; card.counted=false; card.isCustomCat=true; if(card.sides) card.sides.forEach(s=>{ if(s.type==="track") s.scoreIsTotal=false; }); return card; }
-    if(forcedCat==="perm") card.cat="perm";
-    if(forcedCat==="stock") card.cat="stock";
-    if(forcedCat==="score") card.cat="other"; card.isScoreCat=true;
-    if(forcedCat==="other") card.cat="other";
-    return card;
-  }
-  lines.forEach(line=>{
-    let parts=line.split("|").map(p=>p.trim());
-    let kind=(parts[0]||"").toUpperCase();
-    if(kind==="LOCAL"){
-      let name=parts[1]; let desc=parts[2]||""; let iconsStr=parts[3]||""; let per=parseInt(parts[4])||0; let base=parseInt(parts[5])||0;
-      if(!name || !iconsStr){ alert("Ligne LOCAL incomplète : "+line); return; }
-      let icons=iconsStr.split(";").map(x=>x.trim()).filter(x=>x!=="");
-      let card={id:"local_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, local:{icons:icons, checked:icons.map(()=>false), per:per, base:base}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]};
-      cards.push(applyCat(card)); added++; return;
-    }
-    if(kind==="GLOIRE"){
-      let name=parts[1]; let desc=parts[2]||"Cercles de gloire"; let n=parseInt(parts[3])||9;
-      if(!name){ alert("Ligne GLOIRE incomplète : "+line); return; }
-      let card={id:"gloire_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, gloire:{circles:Array(n).fill(null).map(()=>({done:false, score:""}))}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]};
-      cards.push(applyCat(card)); added++; return;
-    }
-    if(kind==="PHASE"){
-      let genName=parts[1];
-      if(!genName){ alert("Ligne PHASE incomplète : "+line); return; }
-      // Si tu as choisi "Cartes à score" dans le menu, le score est LOCAL, par case
-      let quickCatVal = document.getElementById('quickCat') ? document.getElementById('quickCat').value : 'auto';
-      let isScore = (quickCatVal === 'score');
-      let phases=[];
-      for(let p=0; ;p++){ let base=2+p*4; if(!parts[base]) break; let pName=parts[base]; let pDesc=parts[base+1]||""; let pIconsStr=parts[base+2]||""; let pScore=parseInt(parts[base+3])||0; let pIcons=pIconsStr.split(";").map(x=>x.trim()).filter(x=>x!==""); if(pIcons.length===0) pIcons=["⬜","⬜","⬜","⬜"]; 
-        // MODE BOUSSOLE : score fixe par phase
-        // MODE PRISON / Cartes à score : score par case cochée
-        if(isScore){
-          phases.push({name:pName, desc:pDesc, icons:pIcons, checked:pIcons.map(()=>false), score:0, scorePer:pScore});
-        } else {
-          phases.push({name:pName, desc:pDesc, icons:pIcons, checked:pIcons.map(()=>false), score:pScore});
-        }
-      }
-      if(phases.length===0){ alert("Ligne PHASE sans phase : "+line); return; }
-      let card={id:"phase_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:genName, hidden:false, counted:true, phaseIdx:0, phases:phases, sides:[{name:genName, desc:"Carte à phases", type:"cases", cols:8, icons:[], checked:[]}]};
-      cards.push(applyCat(card)); added++; return;
-    }
-    if(kind!=="CASE" && kind!=="PERM" && kind!=="PERMCASE" && kind!=="TRACK" && kind!=="TRACKSCORE"){
-      if(parts.length>=3){ let name=parts[0]; let desc=parts[1]||""; let iconsStr=parts[2]||""; let cols=parseInt(parts[3])||8; let icons=iconsStr.split(";").map(x=>x.trim()).filter(x=>x!==""); let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:true, side:0, sides:[{name:name, desc:desc, type:"cases", cols:cols, icons:icons, checked:icons.map(()=>false)}]}; cards.push(applyCat(card)); added++; return; } else { alert("Ligne pas comprise : "+line); return; }
-    }
-    if(kind==="CASE"){
-      let name=parts[1]; let desc=parts[2]||""; let iconsStr=parts[3]||""; let cols=parseInt(parts[4])||8;
-      if(!name || !iconsStr){ alert("Ligne CASE incomplète : "+line); return; }
-      let icons=iconsStr.split(";").map(x=>x.trim()).filter(x=>x!=="");
-      let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:true, side:0, sides:[{name:name, desc:desc, type:"cases", cols:cols, icons:icons, checked:icons.map(()=>false)}]};
-      cards.push(applyCat(card)); added++;
-    }
-    if(kind==="PERM"){
-      let name=parts[1]; let desc=parts[2]||"Permanente"; let paliersStr=parts[3]||""; let coutsStr=parts[4]||"";
-      if(!name || !paliersStr){ alert("Ligne PERM incomplète : "+line); return; }
-      let paliers=paliersStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let couts=coutsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); if(couts.length!==paliers.length) couts=paliers.map((_,i)=>i+1);
-      let sideRecto={name:name, desc:desc, type:"score", scores:paliers, costs:couts, icon:(name.match(/[^\w\s]/u)||[""])[0], base:0, checked:paliers.map(()=>false), unlock:null}; let sides=[sideRecto];
-      if(parts[5] && parts[6]){ let vName=parts[5]; let vPaliers=parts[6]; let vCouts=parts[7]||vPaliers; let vScores=vPaliers.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let vCosts=vCouts.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); if(vCosts.length!==vScores.length) vCosts=vScores.map((_,i)=>i+1); let baseVerso=0; let m=vName.match(/\((\d+)\+/); if(m) baseVerso=parseInt(m[1]); if(parts[8] && !isNaN(parseInt(parts[8]))) baseVerso=parseInt(parts[8]); sides.push({name:vName, desc:desc+" - Verso", type:"score", scores:vScores, costs:vCosts, icon:"", base:baseVerso, checked:vScores.map(()=>false), unlock:null}); } else { sides.push({name:name+" (verso)", desc:"Verso", type:"score", scores:paliers, costs:couts, icon:"", base:0, checked:paliers.map(()=>false), unlock:null}); }
-      let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"perm", name:name, hidden:false, counted:true, side:0, sides:sides};
-      cards.push(applyCat(card)); added++;
-    }
-    if(kind==="PERMCASE"){
-      let name=parts[1]; let desc=parts[2]||"Permanente"; let coutsStr=parts[3]||""; let vName=parts[4]; let vDesc=parts[5]||""; let vCasesStr=parts[6]||""; let vCols=parseInt(parts[7])||8; let vBase=parseInt(parts[8])||0;
-      if(!name || !coutsStr || !vName || !vCasesStr){ alert("Ligne PERMCASE incomplète : "+line); return; }
-      let couts=coutsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let scoresRecto=couts.map(()=>0); let vIcons=vCasesStr.split(";").map(x=>x.trim()).filter(x=>x!=="");
-      let sides=[ {name:name, desc:desc, type:"score", scores:scoresRecto, costs:couts, icon:"🪵", base:0, checked:couts.map(()=>false), unlock:null}, {name:vName, desc:vDesc, type:"cases", cols:vCols, icons:vIcons, checked:vIcons.map(()=>false), baseScore:vBase} ];
-      let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"perm", name:name, hidden:false, counted:true, side:0, sides:sides};
-      cards.push(applyCat(card)); added++;
-    }
-    if(kind==="TRACK" || kind==="TRACKSCORE"){
-  let isScore=kind==="TRACKSCORE";
-  let name=parts[1]; let desc=parts[2]||""; let unit=parts[3]||"📦"; let maxStr=parts[4]||""; let max=maxStr===""?null:parseInt(maxStr); let stepStr=parts[5]||"1"; let step=stepStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); if(step.length===0) step=[1]; let costPer=parts[6]||""; let goalsStr=parts[7]||""; let goals=goalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let texts=(parts[8]||"").split(";").map(x=>x.trim()); let effects=goals.map((g,idx)=>({need:g, text:texts[idx]||("Objectif "+g+" atteint"), used:false})); 
-  let sideRecto={name:name, desc:desc, type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, effects:effects};
-  if(isScore) sideRecto.scoreIsTotal=true;
-  let sides=[sideRecto];
-  if(parts[9]){ let vName=parts[9]; let vMaxStr=parts[10]||""; let vMax=vMaxStr===""?null:parseInt(vMaxStr); let vFixed=parseInt(parts[11])||0; let vGoalsStr=parts[12]||""; let vGoals=vGoalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let vTexts=(parts[13]||"").split(";").map(x=>x.trim()); let vEffects=vGoals.map((g,idx)=>({need:g, text:vTexts[idx]||("Objectif "+g+" atteint"), used:false})); let vSide={name:vName, desc:desc+" - Verso. Score fixe "+vFixed, type:"track", total:0, unit:unit, max:vMax, step:step, costPer:costPer, fixedScore:vFixed, effects:vEffects}; if(isScore) vSide.scoreIsTotal=true; sides.push(vSide); } 
-  else { let vSide={name:name+" (verso)", desc:"Verso", type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, effects:effects}; if(isScore) vSide.scoreIsTotal=true; sides.push(vSide); }
-  let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"perm", name:name, hidden:false, counted:true, side:0, sides:sides};
-  if(kind==="TRACK"){ card.cat="perm"; card.isScoreCat=false; card.counted=true; card.isCustomCat=false; cards.push(card); }
-  else { card.cat="other"; card.isScoreCat=true; card.counted=true; card.isCustomCat=false; cards.push(card); }
-  added++;
-}
-    if(kind==="STOCKAGE"){
-  let name=parts[1]; let desc=parts[2]||"";
-  let per=parseInt(parts[3])||0;
-  let sideRecto={name:name, desc:desc, type:"track", total:0, unit:"O", max:null, step:[-1,1,5], costPer:"", fixedScore:0, effects:[], scoreIsTotal:false};
-  let vSide={name:name+" (verso)", desc:"Verso", type:"track", total:0, unit:"O", max:null, step:[-1,1,5], costPer:"", fixedScore:0, effects:[], scoreIsTotal:false};
-  let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"stock", name:name, hidden:false, counted:false, side:0, sides:[sideRecto, vSide], isScoreCat:true, isCustomCat:false, local:{per:per, base:0}};
-  cards.push(card);
-  added++;
-}
-  });
-  document.getElementById("quickInput").value="";
-  saveLocal();
-  alert("✅ "+added+" carte(s) ajoutée(s) !");
-}
-function calcScores(){
-  let permTotal=0; let details=[];
-  cards.forEach((c,ci)=>{
-    if(c.hidden) return;
-    if(c.cat!=="perm") return;
-    if(c.phases) return; if(c.gloire) return; if(c.local) return;
-    let s=c.sides[c.side||0]; if(!s) return; let sc=0; let show=false;
-    if(s.type==="score"){ let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; }); if(maxChecked>=0) sc=s.base+(s.scores[maxChecked]||0); if(s.scores && s.scores.every(v=>v===0)) sc=0; if(sc!==0 || (s.checked && s.checked.some(Boolean))) show=true; }
-    else if(s.type==="cases" && s.baseScore){ let done=s.checked.filter(Boolean).length; sc=s.baseScore+done; if(c.side===1) show=true; if(s.checked && s.checked.some(Boolean)) show=true; }
-    else if(s.type==="track"){ if(s.scoreIsTotal){ sc=s.total||0; if(sc>0) show=true; } else { sc=s.fixedScore||0; if(sc>0) show=true; } }
-    if(show){ details.push({type:"perm", ci:ci, name:s.name, score:sc, counted:c.counted!==false}); if(c.counted!==false) permTotal+=sc; }
-  });
-  return {permTotal, details, grandTotal:permTotal};
-}
-function getProgress(c){
-  if(c.local){
-    let sLoc=c.sides && c.sides[c.side||0];
-    if(sLoc && sLoc.type==="track"){
-      return {done:sLoc.total||0, total:sLoc.total||0, label:c.name, score:localTotal(c)};
-    }
-    let done=c.local.checked ? c.local.checked.filter(Boolean).length : 0;
-    return {done, total:c.local.checked ? c.local.checked.length : 0, label:c.name, score:localTotal(c)};
-  }
-  if(c.gloire){ let done=c.gloire.circles.filter(cc=>cc.done).length; return {done, total:c.gloire.circles.length, label:c.name, score:gloireTotal(c)}; }
-  if(c.phases){ let ph=c.phases[c.phaseIdx||0]; let done=ph.checked.filter(Boolean).length; let phaseScore = (ph.scorePer ? ph.scorePer * done : ph.score); return {done, total:ph.icons.length, label:ph.name+" - Phase "+((c.phaseIdx||0)+1)+"/"+c.phases.length, score:phaseScore}; }
-  let s=c.sides[c.side||0]; if(!s) return {done:0,total:1,label:"",score:0};
+@@ -399,20 +416,16 @@
   if(s.type==="cases"){ return {done:s.checked.filter(Boolean).length, total:s.checked.length, label:s.name, score:s.baseScore||0}; }
   if(s.type==="score"){ let mc=-1; s.checked.forEach((v,i)=>{if(v) mc=i;}); return {done:mc+1,total:s.checked.length,label:s.name,score:mc>=0?(s.base+(s.scores[mc]||0)):0}; }
   if(s.type==="track"){ let refMax = s.max || (s.effects && s.effects.length ? Math.max(...s.effects.map(e=>e.need)) : 100); return {done:s.total, total:refMax, label:s.name, score:s.scoreIsTotal?s.total:(s.fixedScore||0)}; }
@@ -424,54 +296,24 @@ function getProgress(c){
 function renderFullCard(c, ci){
   let hideBtn=`<button class="${c.hidden?"showBtn":"hideBtn"}" onclick="toggleHide(${ci})">${c.hidden?"↩️ Ré-afficher cette carte":"👁️ Masquer cette carte (purgée / terminée)"}</button>`;
   let hiddenLabel=c.hidden?`<div style="background:#666;color:white;font-size:12px;text-align:center;padding:4px;border-radius:6px;margin-bottom:6px">👁️ CARTE MASQUÉE</div>`:"";
-  if(c.local && c.sides && c.sides[c.side||0] && c.sides[c.side||0].type==="track"){
-    let sStock=c.sides[c.side||0];
+    if(c.local && c.sides && c.sides[c.side||0] && c.sides[c.side||0].type==="track"){
+    let s=c.sides[c.side||0];
     let total=localTotal(c);
-    return `<div class="card"><div style="font-size:11px;color:#888">STOCKAGE - ${c.name} - Score local</div><h3>${c.name}</h3><p>${sStock.desc}</p><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button onclick="changeStockage(${ci},-1)" style="padding:8px 14px">-1</button><button onclick="changeStockage(${ci},1)" style="padding:8px 14px">+1</button><button onclick="changeStockage(${ci},5)" style="padding:8px 14px">+5</button></div><div style="font-size:14px;text-align:center;margin-top:10px">${sStock.total} marque(s) × ${c.local.per} = ${total} O</div><div style="font-size:12px;text-align:center;color:#666">Score Local seulement, pas dans le Global. Pas de limite.</div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Remettre à 0</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
+    return `<div class="card"><div style="font-size:11px;color:#888">STOCKAGE - ${c.name} - Score local</div><h3>${c.name}</h3><p>${s.desc}</p><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button onclick="changeStockage(${ci},-1)" style="padding:8px 14px">-1</button><button onclick="changeStockage(${ci},1)" style="padding:8px 14px">+1</button><button onclick="changeStockage(${ci},5)" style="padding:8px 14px">+5</button></div><div style="font-size:14px;text-align:center;margin-top:10px">${s.total} marque(s) × ${c.local.per} = ${total} O</div><div style="font-size:12px;text-align:center;color:#666">Score Local seulement, pas dans le Global. Pas de limite.</div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Remettre à 0</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
   }
   if(c.local){
     let boxes=c.local.icons.map((ic,i2)=>`<div class="caseBox ${c.local.checked[i2]?"done":""}" onclick="toggleLocalCase(${ci},${i2})">${c.local.checked[i2]?"✓":ic}</div>`).join("");
     let doneCount=c.local.checked.filter(Boolean).length; let total=localTotal(c); let baseTxt=c.local.base?`${c.local.base} + `:"";
     return `<div class="card"><div style="font-size:11px;color:#888">Score local - ${c.name} - Calcul auto</div><h3>${c.name}</h3><p>${c.sides[0].desc}</p><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${c.local.icons.length} cases cochées - ${c.local.per} 🪙 par case ${c.local.base?` - Base ${c.local.base}`:""}</div><div class="localTotal">🏅 Score sur cette carte seulement : ${baseTxt}${doneCount} × ${c.local.per} = ${total}<div style="font-size:12px;font-weight:normal;color:#666;margin-top:4px">Calcul auto. Ce score ne compte pas dans le gros total global. Il reste juste sur cette carte.</div></div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
   }
+  if(c.gloire){
+    let total=gloireTotal(c); let nodes=c.gloire.circles.map((cc,idx)=>{ let sc=cc.score||""; let cls=sc!==""?"gloireInput has":"gloireInput"; return `<div class="gloireNode ${cc.done?"done":""}"><div class="gloireCircle" onclick="toggleGloire(${ci},${idx})">${cc.done?"🏅":"○"}</div><small>Cercle ${idx+1}</small><input class="${cls}" value="${sc}" placeholder="Score" onchange="saveGloireScore(${ci},${idx}, this.value)" onclick="event.stopPropagation()"></div>`; }).join(""); let doneCount=c.gloire.circles.filter(cc=>cc.done).length;
+    return `<div class="card"><div style="font-size:11px;color:#888">Cercles de gloire - ${c.name}</div><h3>${c.name} - 🏅 Gloire</h3><p>${c.sides[0].desc}</p><div style="font-size:12px;text-align:center;color:#666">Clique sur le cercle pour cocher. Tape ton score dans la petite case en dessous, comme pour la chaîne du haut.</div><div class="gloireGrid">${nodes}</div><div class="gloireTotal">🏅 Total sur cette carte : ${total} &nbsp; | &nbsp; ${doneCount} / ${c.gloire.circles.length} cercles cochés</div><div style="font-size:12px;text-align:center;color:#666">Ce total ne compte que sur cette carte, pas dans le score global.</div>${hideBtn}<button onclick="resetGloire(${ci})" style="background:#ddd">↩ Décocher tout + effacer scores</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
+  }
 if(c.phases){
     let idx=c.phaseIdx||0; let ph=c.phases[idx];
     // Pastilles = NOMS des phases, pas 1,2,3
-    let dots=c.phases.map((p,pi)=>{ let done=p.checked.every(Boolean); return `<div class="phaseDot ${pi===idx?"active":""} ${done?"done":""}" onclick="setPhase(${ci},${pi})" title="${p.name}">${p.name}</div>`; }).join("");
-    // Séparation bleues / rouge - la 🟥 sort de la ligne
-    let blueBoxes = ph.icons.map((ic,i2)=>({ic,i2})).filter(x=>!x.ic.includes("🟥"));
-    let redBoxes = ph.icons.map((ic,i2)=>({ic,i2})).filter(x=>x.ic.includes("🟥"));
-    let boxes = blueBoxes.map(({ic,i2})=>`<div class="caseBox ${ph.checked[i2]?"done":""}" onclick="togglePhaseCase(${ci},${i2})">${ph.checked[i2]?"✓":ic}</div>`).join("");
-    let redHtml = redBoxes.length ? `<div style="display:flex;justify-content:center;margin-top:12px"><div class="caseBox" style="width:64px;height:64px;font-size:24px;background:#ffcccc;border:2px solid red" onclick="togglePhaseCase(${ci},${redBoxes[0].i2})">${ph.checked[redBoxes[0].i2]?"✓":"🟥"}</div></div><div style="font-size:11px;text-align:center;color:#888">Action utilisée</div>` : "";
-    let doneCount=ph.checked.filter(Boolean).length;
-    let nextLabel=idx<c.phases.length-1?`➡️ Phase suivante : ${c.phases[idx+1].name}`:`🏁 Dernière phase`;
-    let phaseScore = (ph.scorePer ? ph.scorePer * doneCount : ph.score);
-    let scoreTxt = (phaseScore || ph.scorePer) ? ` - Score ${phaseScore} 🏅` : ``;
-    return `<div class="card"><div style="font-size:11px;color:#888">${c.name} - Carte à phases - Phase ${idx+1} / ${c.phases.length}</div><h3>${c.name} - ${ph.name}${scoreTxt}</h3><p>${ph.desc}</p><div class="phaseDots">${dots}</div><div style="font-size:12px;text-align:center;color:#666">Clique sur le nom pour aller à une phase. Clique sur les cases pour cocher.</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px">${boxes}</div>${redHtml}<div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${ph.icons.length} cases cochées${scoreTxt ? ` - Score si complétée : ${phaseScore}` : ``}</div><button class="phaseBtn" onclick="nextPhase(${ci})">${nextLabel}</button>${idx>0?`<button onclick="prevPhase(${ci})" style="background:#ddd">⬅️ Phase précédente</button>`:""}${hideBtn}<button onclick="resetPhase(${ci})" style="background:#ddd">↩ Décocher cette phase</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
-  }
-  if(!c.sides) return "";
-  let hasFlip=c.sides.length>1 && c.sides[1].name!==c.sides[0].name+" (verso)";
-  let s=c.sides[c.side||0]; let flipHtml=c.sides.length>1 && hasFlip ? `<button class="flipBtn" onclick="flip(${ci})">${c.side==0?`🔄 RETOURNER → ${c.sides[1].name}`:`🔄 RETOURNER → ${c.sides[0].name}`}</button>` : "";
-  let sideLabel=c.sides.length>1 ? (c.side==0?"RECTO":"VERSO")+" - " : "";
-  let catLabel=c.cat==="perm"?"Permanente":c.cat==="stock"?"📦 Stock":c.isCustomCat?c.cat:"🃏 Autre";
-  if(s.type==="cases"){
-    let icons=s.icons||[]; let cols=s.cols||8; let boxes=icons.map((ic,idx)=>`<div class="caseBox ${s.checked[idx]?"done":""}" onclick="toggleCase(${ci},${idx})" style="width:${cols>=8?58:58}px;height:52px">${s.checked[idx]?"✓":ic}</div>`).join(""); let doneCount=s.checked.filter(Boolean).length; let baseTxt=""; if(s.baseScore && !c.hidden){ baseTxt=`<div style="font-size:13px;text-align:center;margin-top:4px">Score : ${s.baseScore} + ${doneCount} = <b>${s.baseScore+doneCount}</b></div>`; }
-    return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel} - Représentation</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div style="font-size:12px;text-align:center;color:#666;margin:4px 0">Clique sur la case que tu veux, dans l'ordre que tu veux.</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${icons.length} cases cochées</div>${baseTxt}${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
-  }
-  if(s.type==="track"){
-    let unit=s.unit||""; let max=s.max; let isFull=max!==null && max!==undefined && max!=="" && s.total>=max; let pct=max?Math.min(100, Math.round(s.total/max*100)):0; let cochesHtml="";
-    if(max && max<=20){ cochesHtml=`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0">`; for(let k=0;k<max;k++){ cochesHtml+=`<div class="caseBox ${k < s.total ? "done":""}" onclick="setTotal(${ci},${k+1})">${k < s.total ? "⚔️" : "○"}</div>`; } cochesHtml+=`</div><div style="font-size:12px;text-align:center;color:#666">${s.total} / ${max} coches</div>`; }
-    else if(max){ cochesHtml=`<div class="bar"><div class="barFill ${isFull?"full":""}" style="width:${pct}%"></div></div><div style="font-size:13px;text-align:center">${s.total} / ${max} ${unit} - ${pct}%</div>`; }
-    let plusDisabled=isFull?"disabled":""; let stepBtns=`<button class="mini" style="background:#2a9d8f;color:white" ${plusDisabled} onclick="addBarrel(${ci},1)">+1 ${unit}</button><button class="mini" style="background:#e9c46a" ${plusDisabled} onclick="addBarrel(${ci},5)">+5 ${unit}</button>`;
-    if((s.step||[]).includes(2)){ stepBtns+=`<button class="mini" style="background:#f4a261;color:white" ${plusDisabled} onclick="addBarrel(${ci},2)">+2 ${unit}</button>`; }
-    let effHtml=s.effects.map((e,ei)=>{ let unlocked=s.total>=e.need; return `<div class="eff ${unlocked?"unlocked":""} ${e.used?"used":""}"><input type="checkbox" ${e.used?"checked":""} ${!unlocked?"disabled":""} onchange="toggleUsed(${ci},${ei})" style="width:22px;height:22px"><div><b>${e.need} ${unit} :</b> ${e.text} ${!unlocked?`<br><small>🔒 Il manque ${e.need-s.total} ${unit}</small>`:`<br><small>✅ Débloqué !</small>`}</div></div>`; }).join("");
-    let maxBox=""; if(isFull){ if(c.sides.length>1 && c.side===0){ maxBox=`<div class="maxBox">🏆 MAX atteint (${max}) !<br>Tu ne peux plus ajouter.<br>➡️ Mets la carte sur son verso.</div><button class="flipBtn" onclick="flip(${ci})">🔄 RETOURNER → ${c.sides[1].name}</button>`; } else { maxBox=`<div class="maxBox">🏆 MAX atteint (${max}) ! Tu ne peux plus ajouter.</div>`; } }
-    let fixedTxt=""; if(s.scoreIsTotal){ fixedTxt=`<div style="text-align:center;font-weight:bold;color:#2a9d8f;margin:6px 0">⭐ Score = Total : ${s.total} - Il compte dans le score global.</div>`; } else if(s.fixedScore && s.fixedScore>0){ fixedTxt=`<div style="text-align:center;font-weight:bold;color:#7209b7;margin:6px 0">⭐ Score fixe sur ce verso : ${s.fixedScore} - Il apparaît dans le détail du score global.</div>`; } else if(c.sides.length>1 && c.side===0){ fixedTxt=`<div style="font-size:12px;color:#666;margin:6px 0">Pas de score sur le recto. Le score fixe 25 est sur le verso.</div>`; }
-    return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}${fixedTxt}<div style="font-size:12px;color:#666;text-align:center">${s.costPer?`Coût : ${s.costPer} | `:``}${max?`Maximum : ${max} - Recto`:`Pas de maximum`}</div><div style="font-size:20px;font-weight:bold;text-align:center;margin:8px 0">${s.total} ${unit} ${max?` / ${max}`:""}</div>${cochesHtml}<div style="display:flex;gap:6px"><button class="mini" style="background:#ddd" onclick="addBarrel(${ci},-1)">-1</button>${stepBtns}</div><div style="display:flex;gap:6px"><button class="mini" style="background:#ddd" onclick="resetSide(${ci})">↩ 0</button></div>${maxBox}${effHtml}${hideBtn}<button onclick="delCard(${ci})" style="background:#e76f51;color:white;margin-top:8px">🗑 Supprimer définitivement</button></div>`;
-  } else if(s.type==="simple"){
-    let boxes=s.checked.map((v,idx)=>`<div class="box ${v?"done":""}" onclick="toggleSimple(${ci},${idx})">${idx+1}${v?" ✓":""}</div>`).join("");
-    return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="boxes">${boxes}</div><div class="score">${s.checked.filter(Boolean).length}/${s.checked.length} cochées</div>${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
-  } else {
+@@ -454,53 +467,59 @@
     let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; }); let checkedVal=maxChecked>=0?s.scores[maxChecked]:0; let score=maxChecked>=0?s.base+checkedVal:0; if(s.scores && s.scores.every(v=>v===0)) score=0; let boxes=s.scores.map((sc,idx)=>`<div class="box ${s.checked[idx]?"done":""}" onclick="togglePalier(${ci},${idx})"><small>${s.costs[idx]||""} ${s.icon||""}</small>${sc}${s.checked[idx]?" ✓":""}</div>`).join(""); let unlockHtml=""; if(s.unlock){ unlockHtml=`<div class="box unlock ${s.unlock.checked?"done":""}" onclick="toggleUnlock(${ci})" style="width:100%"><small>${s.unlock.cost} ${s.icon} - DÉBLOQUE</small>➡️ Carte 135 - État Vassal ${s.unlock.checked?" ✓ DÉBLOQUÉE":""}</div>`; } let scoreText=s.base?`Score : ${s.base} + ${checkedVal} = ${score}`:`Score actuel : ${score}`; if(s.scores && s.scores.every(v=>v===0)){ scoreText=`Progression : ${s.checked.filter(Boolean).length} / ${s.scores.length} coches`; } if(c.hidden) scoreText+=" (masquée)"; if(c.counted===false) scoreText+=" (décochée dans le détail, ne compte pas)";
     return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel}</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div class="boxes">${boxes}</div>${unlockHtml}<div class="score" style="margin-top:8px">${scoreText}</div>${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
   }
