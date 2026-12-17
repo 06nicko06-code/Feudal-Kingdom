@@ -359,6 +359,15 @@ function quickAdd(){
   else { card.cat="other"; card.isScoreCat=true; card.counted=true; card.isCustomCat=false; cards.push(card); }
   added++;
 }
+    if(kind==="STOCKAGE"){
+  let name=parts[1]; let desc=parts[2]||"";
+  let per=parseInt(parts[3])||0;
+  let sideRecto={name:name, desc:desc, type:"track", total:0, unit:"O", max:null, step:[-1,1,5], costPer:"", fixedScore:0, effects:[], scoreIsTotal:false};
+  let vSide={name:name+" (verso)", desc:"Verso", type:"track", total:0, unit:"O", max:null, step:[-1,1,5], costPer:"", fixedScore:0, effects:[], scoreIsTotal:false};
+  let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"stock", name:name, hidden:false, counted:false, side:0, sides:[sideRecto, vSide], isScoreCat:true, isCustomCat:false, local:{per:per, base:0}};
+  cards.push(card);
+  added++;
+}
   });
   document.getElementById("quickInput").value="";
   saveLocal();
