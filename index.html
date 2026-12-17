@@ -348,13 +348,13 @@ function quickAdd(){
     }
     if(kind==="TRACK" || kind==="TRACKSCORE"){
   let isScore=kind==="TRACKSCORE";
-  let name=parts[1]; let desc=parts[2]||""; let unit=parts[3]||"📦"; let maxStr=parts[4]||""; let max=maxStr===""?null:parseInt(maxStr); let stepStr=parts[5]||"1"; let step=stepStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); if(step.length===0) step=[1]; let costPer=parts[6]||""; let goalsStr=parts[7]||""; let goals=goalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let texts=(parts[8]||"").split(";").map(x=>x.trim()); let effects=goals.map((g,idx)=>({need:g, text:texts[idx]||("Objectif "+g+" atteint"), used:false})); let sideRecto={name:name, desc:desc, type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, scoreIsTotal:isScore, effects:effects}; let sides=[sideRecto];
-  if(parts[9]){ let vName=parts[9]; let vMaxStr=parts[10]||""; let vMax=vMaxStr===""?null:parseInt(vMaxStr); let vFixed=parseInt(parts[11])||0; let vGoalsStr=parts[12]||""; let vGoals=vGoalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let vTexts=(parts[13]||"").split(";").map(x=>x.trim()); let vEffects=vGoals.map((g,idx)=>({need:g, text:vTexts[idx]||("Objectif "+g+" atteint"), used:false})); sides.push({name:vName, desc:desc+" - Verso. Score fixe "+vFixed, type:"track", total:0, unit:unit, max:vMax, step:step, costPer:costPer, fixedScore:vFixed, scoreIsTotal:isScore, effects:vEffects}); } else { sides.push({name:name+" (verso)", desc:"Verso", type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, scoreIsTotal:isScore, effects:effects}); }
+  let name=parts[1]; let desc=parts[2]||""; let unit=parts[3]||"📦"; let maxStr=parts[4]||""; let max=maxStr===""?null:parseInt(maxStr); let stepStr=parts[5]||"1"; let step=stepStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); if(step.length===0) step=[1]; let costPer=parts[6]||""; let goalsStr=parts[7]||""; let goals=goalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let texts=(parts[8]||"").split(";").map(x=>x.trim()); let effects=goals.map((g,idx)=>({need:g, text:texts[idx]||("Objectif "+g+" atteint"), used:false})); 
+  let sideRecto={name:name, desc:desc, type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, effects:effects};
+  if(isScore) sideRecto.scoreIsTotal=true;
+  let sides=[sideRecto];
+  if(parts[9]){ let vName=parts[9]; let vMaxStr=parts[10]||""; let vMax=vMaxStr===""?null:parseInt(vMaxStr); let vFixed=parseInt(parts[11])||0; let vGoalsStr=parts[12]||""; let vGoals=vGoalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let vTexts=(parts[13]||"").split(";").map(x=>x.trim()); let vEffects=vGoals.map((g,idx)=>({need:g, text:vTexts[idx]||("Objectif "+g+" atteint"), used:false})); let vSide={name:vName, desc:desc+" - Verso. Score fixe "+vFixed, type:"track", total:0, unit:unit, max:vMax, step:step, costPer:costPer, fixedScore:vFixed, effects:vEffects}; if(isScore) vSide.scoreIsTotal=true; sides.push(vSide); } 
+  else { let vSide={name:name+" (verso)", desc:"Verso", type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, effects:effects}; if(isScore) vSide.scoreIsTotal=true; sides.push(vSide); }
   let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"perm", name:name, hidden:false, counted:true, side:0, sides:sides};
-  if(isNewCat){ card.sides.forEach(s=>s.scoreIsTotal=false); }
-  // FIX : TRACK / TRACKSCORE ignorent l'onglet d'où on ajoute
-  // TRACK -> toujours PERMANENTE, visible en STOCK via type=track
-  // TRACKSCORE -> toujours CARTES A SCORE
   if(kind==="TRACK"){ card.cat="perm"; card.isScoreCat=false; card.counted=true; card.isCustomCat=false; cards.push(card); }
   else { card.cat="other"; card.isScoreCat=true; card.counted=true; card.isCustomCat=false; cards.push(card); }
   added++;
