@@ -311,34 +311,11 @@ function quickAdd(){
       cards.push(applyCat(card)); added++; return;
     }
     if(kind==="GLOIRE"){
-  let name=(parts[1]||"").trim();
-  let desc=(parts[2]||"Cercles de gloire").trim();
-  // Dame Elara : court GLOIRE|Nom|Desc|3  ou long GLOIRE|Nom|Desc||3|...
-  let n = parseInt((parts[3]||"").trim()) || parseInt((parts[4]||"").trim()) || 9;
-  if(!name){ alert("Ligne GLOIRE incomplète : "+line); return; }
-
-  let circles = Array(n).fill(null).map(()=>({done:false, score:""}));
-
-  let card={
-    id:"gloire_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
-    cat:"other",
-    name:name,
-    hidden:false,
-    counted:false,
-    gloire:{circles:circles},
-    sides:[{
-      name:name,
-      desc:desc,
-      type:"cases",
-      cols:8,
-      icons:Array(n).fill("O"),
-      checked:Array(n).fill(false)
-    }]
-  };
-  cards.push(applyCat(card));
-  added++;
-  return;
-}
+      let name=parts[1]; let desc=parts[2]||"Cercles de gloire"; let n=parseInt(parts[3])||9;
+      if(!name){ alert("Ligne GLOIRE incomplète : "+line); return; }
+      let card={id:"gloire_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, gloire:{circles:Array(n).fill(null).map(()=>({done:false, score:""}))}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]};
+      cards.push(applyCat(card)); added++; return;
+    }
     if(kind==="PHASE"){
       let genName=parts[1];
       if(!genName){ alert("Ligne PHASE incomplète : "+line); return; }
