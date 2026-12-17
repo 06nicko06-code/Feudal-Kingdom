@@ -384,7 +384,7 @@ function getProgress(c){
   let s=c.sides[c.side||0]; if(!s) return {done:0,total:1,label:"",score:0};
   if(s.type==="cases"){ return {done:s.checked.filter(Boolean).length, total:s.checked.length, label:s.name, score:s.baseScore||0}; }
   if(s.type==="score"){ let mc=-1; s.checked.forEach((v,i)=>{if(v) mc=i;}); return {done:mc+1,total:s.checked.length,label:s.name,score:mc>=0?(s.base+(s.scores[mc]||0)):0}; }
-  if(s.type==="track"){ return {done:s.total,total:s.max||100,label:s.name,score:s.scoreIsTotal?s.total:(s.fixedScore||0)}; }
+  if(s.type==="track"){ let refMax = s.max || (s.effects && s.effects.length ? Math.max(...s.effects.map(e=>e.need)) : 100); return {done:s.total, total:refMax, label:s.name, score:s.scoreIsTotal?s.total:(s.fixedScore||0)}; }
   return {done:0,total:1,label:s.name,score:0};
 }
 function renderFullCard(c, ci){
