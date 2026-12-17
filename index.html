@@ -405,21 +405,29 @@ function calcScores(){
   return {permTotal, details, grandTotal:permTotal};
 }
 function getProgress(c){
-  if(c.local){ let done=c.local.checked.filter(Boolean).length; return {done, total:c.local.checked.length, label:c.name, score:localTotal(c)}; }
+  if(c.local){
+    let sLoc=c.sides && c.sides[c.side||0];
+    if(sLoc && sLoc.type==="track"){
+      return {done:sLoc.total||0, total:sLoc.total||0, label:c.name, score:localTotal(c)};
+    }
+    let done=c.local.checked ? c.local.checked.filter(Boolean).length : 0;
+    return {done, total:c.local.checked ? c.local.checked.length : 0, label:c.name, score:localTotal(c)};
+  }
   if(c.gloire){ let done=c.gloire.circles.filter(cc=>cc.done).length; return {done, total:c.gloire.circles.length, label:c.name, score:gloireTotal(c)}; }
-  if(c.phases){ let ph=c.phases[c.phaseIdx||0]; let done=ph.checked.filter(Boolean).length; 
-    // MODE PRISON / Cartes à score : 2 par case cochée
-    // MODE BOUSSOLE : score fixe par phase
-    let phaseScore = (ph.scorePer ? ph.scorePer * done : ph.score);
-    return {done, total:ph.icons.length, label:ph.name+" - Phase "+((c.phaseIdx||0)+1)+"/"+c.phases.length, score:phaseScore}; }
+  if(c.phases){ let ph=c.phases[c.phaseIdx||0]; let done=ph.checked.filter(Boolean).length; let phaseScore = (ph.scorePer ? ph.scorePer * done : ph.score); return {done, total:ph.icons.length, label:ph.name+" - Phase "+((c.phaseIdx||0)+1)+"/"+c.phases.length, score:phaseScore}; }
   let s=c.sides[c.side||0]; if(!s) return {done:0,total:1,label:"",score:0};
   if(s.type==="cases"){ return {done:s.checked.filter(Boolean).length, total:s.checked.length, label:s.name, score:s.baseScore||0}; }
   if(s.type==="score"){ let mc=-1; s.checked.forEach((v,i)=>{if(v) mc=i;}); return {done:mc+1,total:s.checked.length,label:s.name,score:mc>=0?(s.base+(s.scores[mc]||0)):0}; }
   if(s.type==="track"){ let refMax = s.max || (s.effects && s.effects.length ? Math.max(...s.effects.map(e=>e.need)) : 100); return {done:s.total, total:refMax, label:s.name, score:s.scoreIsTotal?s.total:(s.fixedScore||0)}; }
-    if(c.local && c.sides && c.sides[c.side||0] && c.sides[c.side||0].type==="track"){
-    let s=c.sides[c.side||0];
+  return {done:0,total:1,label:s.name,score:0};
+}
+function renderFullCard(c, ci){
+  let hideBtn=`<button class="${c.hidden?"showBtn":"hideBtn"}" onclick="toggleHide(${ci})">${c.hidden?"↩️ Ré-afficher cette carte":"👁️ Masquer cette carte (purgée / terminée)"}</button>`;
+  let hiddenLabel=c.hidden?`<div style="background:#666;color:white;font-size:12px;text-align:center;padding:4px;border-radius:6px;margin-bottom:6px">👁️ CARTE MASQUÉE</div>`:"";
+  if(c.local && c.sides && c.sides[c.side||0] && c.sides[c.side||0].type==="track"){
+    let sStock=c.sides[c.side||0];
     let total=localTotal(c);
-    return `<div class="card"><div style="font-size:11px;color:#888">STOCKAGE - ${c.name} - Score local</div><h3>${c.name}</h3><p>${s.desc}</p><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button onclick="changeStockage(${ci},-1)" style="padding:8px 14px">-1</button><button onclick="changeStockage(${ci},1)" style="padding:8px 14px">+1</button><button onclick="changeStockage(${ci},5)" style="padding:8px 14px">+5</button></div><div style="font-size:14px;text-align:center;margin-top:10px">${s.total} marque(s) × ${c.local.per} = ${total} O</div><div style="font-size:12px;text-align:center;color:#666">Score Local seulement, pas dans le Global. Pas de limite.</div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Remettre à 0</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
+    return `<div class="card"><div style="font-size:11px;color:#888">STOCKAGE - ${c.name} - Score local</div><h3>${c.name}</h3><p>${sStock.desc}</p><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button onclick="changeStockage(${ci},-1)" style="padding:8px 14px">-1</button><button onclick="changeStockage(${ci},1)" style="padding:8px 14px">+1</button><button onclick="changeStockage(${ci},5)" style="padding:8px 14px">+5</button></div><div style="font-size:14px;text-align:center;margin-top:10px">${sStock.total} marque(s) × ${c.local.per} = ${total} O</div><div style="font-size:12px;text-align:center;color:#666">Score Local seulement, pas dans le Global. Pas de limite.</div>${hideBtn}<button onclick="resetLocal(${ci})" style="background:#ddd">↩ Remettre à 0</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
   }
   if(c.local){
     let boxes=c.local.icons.map((ic,i2)=>`<div class="caseBox ${c.local.checked[i2]?"done":""}" onclick="toggleLocalCase(${ci},${i2})">${c.local.checked[i2]?"✓":ic}</div>`).join("");
