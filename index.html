@@ -528,6 +528,31 @@ function delCard(ci){ if(confirm("Supprimer définitivement cette carte ?")){ ca
 function saveFile(){ let blob=new Blob([JSON.stringify(data)],{type:"text/plain"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="feudal-royaume.txt"; a.click(); alert("Fichier feudal-royaume.txt téléchargé !"); }
 function loadFile(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ try{ let loaded=JSON.parse(r.result); if(loaded.cards){ data=loaded; cards=data.cards; filter=data.filter||"all"; showHidden=data.showHidden||false; showDetail=data.showDetail||false; showVis=data.showVis||false; viewMode=data.view||"list"; expandedId=data.expanded||null; if(data.chain){ data.chain[0].label="Feudal Kingdom"; data.chain[0].ext="Feudal Kingdom"; data.chain[0].locked=true; } } else { data.cards=loaded; cards=loaded; } saveLocal(); alert("✅ Chargé sans effacer !"); }catch(err){ alert("Fichier invalide"); } }; r.readAsText(f); }
 render();
+  // PATCH VARIANTE 2 - AJOUT SEUL, ne remplace rien, ne touche pas aux autres cartes
+(function reparerVariante2(){
+  function fix(){
+    if(typeof cards === "undefined") return;
+    let change = false;
+    cards.forEach(function(c){
+      // on ne touche QUE les GLOIRE / variante 2
+      if(c && c.gloire && c.gloire.circles){
+        let n = c.gloire.circles.length;
+        if(!c.sides || !c.sides[0]) return;
+        // si les cercles sont vides, on les remet sans toucher au reste
+        if(!c.sides[0].icons || c.sides[0].icons.length === 0){
+          c.sides[0].type = "cases";
+          c.sides[0].icons = Array(n).fill("O");
+          c.sides[0].checked = c.gloire.circles.map(function(x){ return !!x.done; });
+          change = true;
+        }
+      }
+    });
+    if(change && typeof render === "function") render();
+  }
+  // on essaie 2 fois : au chargement, et 1 seconde après
+  setTimeout(fix, 500);
+  setTimeout(fix, 1500);
+})();
 </script>
 </body>
 </html>
