@@ -552,11 +552,11 @@ function editFormHtml(ci,c,s){
   let h=`<div style="background:#fff8e1;border:2px solid #e9c46a;border-radius:10px;padding:12px;margin:8px 0;text-align:left">
   <b>⚙️ Modifier la carte</b>`;
   h+=fld("ed_name","Nom de la carte",c.name);
-  h+=`<label style="display:block;font-size:12px;margin-top:8px">Catégorie<select id="ed_cat" style="width:100%;padding:8px">
-    <option value="perm" ${c.cat==="perm"?"selected":""}>Permanente</option>
-    <option value="stock" ${c.cat==="stock"?"selected":""}>Stock</option>
-    <option value="score" ${c.cat==="score"?"selected":""}>Carte à score</option>
-    <option value="other" ${c.cat==="other"?"selected":""}>Autre</option></select></label>`;
+    h+=`<label style="display:block;font-size:12px;margin-top:8px">Catégorie de cette phase<select id="ed_cat" style="width:100%;padding:8px">
+    <option value="perm" ${(s.cat||c.cat)==="perm"?"selected":""}>Permanente</option>
+    <option value="stock" ${(s.cat||c.cat)==="stock"?"selected":""}>Stock</option>
+    <option value="score" ${(s.cat||c.cat)==="score"?"selected":""}>Carte à score</option>
+    <option value="other" ${(s.cat||c.cat)==="other"?"selected":""}>Autre</option></select></label>`;
   h+=fld("ed_phaseName","Nom de cette phase",s.name);
   h+=fld("ed_desc","Description",s.desc||"");
   h+=`<label style="display:block;font-size:12px;margin-top:8px">Type de cette phase<select id="ed_type" style="width:100%;padding:8px">
@@ -597,7 +597,7 @@ function val(id){ let e=document.getElementById(id); return e?e.value.trim():"";
 function num(id,d){ let v=parseFloat(val(id)); return isNaN(v)?d:v; }
 function saveEdit(ci){
   let c=cards[ci], s=c.sides[c.side||0];
-  c.name=val("ed_name")||c.name; c.cat=val("ed_cat");
+  c.name=val("ed_name")||c.name; s.cat=val("ed_cat"); if((c.side||0)===0) c.cat=s.cat;
   s.name=val("ed_phaseName")||s.name; s.desc=val("ed_desc");
   let newType=val("ed_type");
   if(newType!==s.type){
