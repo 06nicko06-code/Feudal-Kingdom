@@ -379,9 +379,11 @@ function calcScores(){
   let permTotal=0; let details=[];
   cards.forEach((c,ci)=>{
     if(c.hidden) return;
-    if(c.cat!=="perm") return;
     if(c.phases) return; if(c.gloire) return; if(c.local) return;
-    let s=c.sides[c.side||0]; if(!s) return; let sc=0; let show=false;
+    let s=c.sides[c.side||0]; if(!s) return;
+    let isGlobal = s.scoreGlobal!==undefined ? s.scoreGlobal : ((s.cat||c.cat)==="perm");
+    if(!isGlobal) return;
+    let sc=0; let show=false;
     if(s.type==="score"){ let maxChecked=-1; s.checked.forEach((v,idx)=>{ if(v) maxChecked=idx; }); if(maxChecked>=0) sc=s.base+(s.scores[maxChecked]||0); if(s.scores && s.scores.every(v=>v===0)) sc=0; if(sc!==0 || (s.checked && s.checked.some(Boolean))) show=true; }
     else if(s.type==="cases" && s.baseScore){ let done=s.checked.filter(Boolean).length; sc=s.baseScore+done; if(c.side===1) show=true; if(s.checked && s.checked.some(Boolean)) show=true; }
     else if(s.type==="track"){ if(s.scoreIsTotal){ sc=(s.total||0)*(s.valuePerUnit||1); if(sc>0) show=true; } else { sc=s.fixedScore||0; if(sc>0) show=true; } }
@@ -569,6 +571,7 @@ function editFormHtml(ci,c,s){
     <option value="stock" ${(s.cat||c.cat)==="stock"?"selected":""}>Stock</option>
     <option value="score" ${(s.cat||c.cat)==="score"?"selected":""}>Carte à score</option>
     <option value="other" ${(s.cat||c.cat)==="other"?"selected":""}>Autre</option></select></label>`;
+  h+=`<label style="display:block;font-size:13px;margin-top:10px"><input type="checkbox" id="ed_scoreGlobal" ${(s.scoreGlobal!==undefined?s.scoreGlobal:((s.cat||c.cat)==="perm"))?"checked":""}> Score compté en GLOBAL (décoché = LOCAL)</label>`;
   h+=fld("ed_phaseName","Nom de cette phase",s.name);
   h+=fld("ed_desc","Description",s.desc||"");
   h+=`<label style="display:block;font-size:12px;margin-top:8px">Type de cette phase<select id="ed_type" style="width:100%;padding:8px">
@@ -610,6 +613,7 @@ function num(id,d){ let v=parseFloat(val(id)); return isNaN(v)?d:v; }
 function saveEdit(ci){
   let c=cards[ci], s=c.sides[c.side||0];
   c.name=val("ed_name")||c.name; s.cat=val("ed_cat"); if((c.side||0)===0) c.cat=s.cat;
+  s.scoreGlobal=document.getElementById("ed_scoreGlobal").checked;
   s.name=val("ed_phaseName")||s.name; s.desc=val("ed_desc");
   let newType=val("ed_type");
   if(newType!==s.type){
