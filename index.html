@@ -437,7 +437,8 @@ if(c.phases){
   let phaseBtns=c.sides.map((ph,i)=>`<button class="mini" style="background:${i===(c.side||0)?"#7209b7":"#ddd"};color:${i===(c.side||0)?"white":"#222"}" onclick="setPhase(${ci},${i})">Phase ${i+1} : ${ph.name}</button>`).join("");
   let flipHtml=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${phaseBtns}<button class="mini" style="background:#2a9d8f;color:white" onclick="addPhase(${ci})">+ Phase</button><button class="mini" style="background:#e9c46a" onclick="toggleEdit(${ci})">⚙️ Modifier</button></div>${editingId===c.id?editFormHtml(ci,c,s):""}`;
   let sideLabel=c.sides.length>1 ? "PHASE "+((c.side||0)+1)+"/"+c.sides.length+" - " : "";
-  let catLabel=c.cat==="perm"?"Permanente":c.cat==="stock"?"📦 Stock":c.isCustomCat?c.cat:"🃏 Autre";
+    let curCat=s.cat||c.cat;
+  let catLabel=curCat==="perm"?"Permanente":curCat==="stock"?"📦 Stock":curCat==="score"?"🏅 Carte à score":c.isCustomCat?curCat:"🃏 Autre";
   if(s.type==="cases"){
     let icons=s.icons||[]; let cols=s.cols||8; let boxes=icons.map((ic,idx)=>`<div class="caseBox ${s.checked[idx]?"done":""}" onclick="toggleCase(${ci},${idx})" style="width:${cols>=8?58:58}px;height:52px">${s.checked[idx]?"✓":ic}</div>`).join(""); let doneCount=s.checked.filter(Boolean).length; let baseTxt=""; if(s.baseScore && !c.hidden){ baseTxt=`<div style="font-size:13px;text-align:center;margin-top:4px">Score : ${s.baseScore} + ${doneCount} = <b>${s.baseScore+doneCount}</b></div>`; }
     return `<div class="card ${c.hidden?"hiddenCard":""}">${hiddenLabel}<div style="font-size:11px;color:#888">${sideLabel}${c.name} - ${catLabel} - Représentation</div><h3>${s.name}</h3><p>${s.desc}</p>${flipHtml}<div style="font-size:12px;text-align:center;color:#666;margin:4px 0">Clique sur la case que tu veux, dans l'ordre que tu veux.</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${boxes}</div><div style="font-size:13px;text-align:center;margin-top:8px">${doneCount} / ${icons.length} cases cochées</div>${baseTxt}${hideBtn}<button onclick="resetSide(${ci})" style="background:#ddd">↩ Décocher tout</button><button onclick="delCard(${ci})" style="background:#e76f51;color:white">🗑 Supprimer définitivement</button></div>`;
@@ -609,7 +610,6 @@ function num(id,d){ let v=parseFloat(val(id)); return isNaN(v)?d:v; }
 function saveEdit(ci){
   let c=cards[ci], s=c.sides[c.side||0];
   c.name=val("ed_name")||c.name; s.cat=val("ed_cat"); if((c.side||0)===0) c.cat=s.cat;
-  alert("lu="+val("ed_cat")+" | phase="+(c.side||0)+" | s.cat="+s.cat+" | c.cat="+c.cat+" | nb="+document.querySelectorAll("#ed_cat").length);
   s.name=val("ed_phaseName")||s.name; s.desc=val("ed_desc");
   let newType=val("ed_type");
   if(newType!==s.type){
