@@ -609,6 +609,7 @@ function num(id,d){ let v=parseFloat(val(id)); return isNaN(v)?d:v; }
 function saveEdit(ci){
   let c=cards[ci], s=c.sides[c.side||0];
   c.name=val("ed_name")||c.name; s.cat=val("ed_cat"); if((c.side||0)===0) c.cat=s.cat;
+  alert("lu="+val("ed_cat")+" | phase="+(c.side||0)+" | s.cat="+s.cat+" | c.cat="+c.cat+" | nb="+document.querySelectorAll("#ed_cat").length);
   s.name=val("ed_phaseName")||s.name; s.desc=val("ed_desc");
   let newType=val("ed_type");
   if(newType!==s.type){
