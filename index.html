@@ -235,9 +235,10 @@ if(ex && ex.sides){ if(ex.sides[0].max!==100){ ex.sides[0].max=100; ex.sides[0].
 let bb=cards.find(c=>c.id==="bouffon");
 if(bb && bb.sides){ let s=bb.sides[0]; if(s.icons && s.icons[3]==="🪙🛢️"){ s.icons=["🪙🪙","🪙🪙","🪙🪙","🪙🪵","🪙🪵","🪙🪵","🛢️🛢️","🛢️🛢️"]; } }
 function isScoreCard(c){
-  if(c.gloire) return true;
-  if(c.local) return true;
-  if(c.sides && c.sides.some(s=>s.type==="track" && s.scoreIsTotal)) return true;
+  let s=c.sides && c.sides[c.side||0];
+  if(s && s.type==="track" && s.scoreIsTotal) return true;
+  if(c.gloire && (!s || s.type==="glory")) return true;
+  if(c.local && (!s || s.type==="score")) return true;
   return false;
 }
 function saveLocal(){ data.cards=cards; data.filter=filter; data.showHidden=showHidden; data.showDetail=showDetail; data.showVis=showVis; data.view=viewMode; data.expanded=expandedId; localStorage.setItem("fk_v17", JSON.stringify(data)); document.getElementById("status").innerText="💾 Sauvegardé à "+new Date().toLocaleTimeString(); render(); }
@@ -482,7 +483,17 @@ function render(){
   let doneScores=data.chain.filter(n=>n.type==="circle" && n.done).length; let donePurges=data.chain.filter(n=>n.type==="square" && n.done).length;
   document.getElementById("chainDetail").innerHTML=`✅ Scores cochés : <b>${doneScores} / 11</b> | 🗑️ Purges cochées : <b>${donePurges} / 10</b> | Total Permanentes cochées : <b>${calc.grandTotal}</b>`;
   document.getElementById("purgeList").innerHTML=data.purgeList.map((p,i)=>`<div class="purgeItem"><input type="checkbox" ${p.done?"checked":""} onchange="togglePurgeItem(${i})"><span style="${p.done?"text-decoration:line-through;opacity:0.6":""}">${p.name}</span><button onclick="delPurge(${i})" style="width:36px;background:#e76f51;color:white;padding:4px">✕</button></div>`).join("");
-  let visible=cards.filter(c=>{ if(c.hidden) return false; if(filter==="all") return true; if(filter==="perm") return c.cat==="perm"; if(filter==="stock") return c.cat==="stock" || (c.sides && c.sides.some(s=>s.type==="track" && !s.scoreIsTotal && c.cat==="perm")); if(filter==="score") return isScoreCard(c) || c.isScoreCat; if(filter==="other") return c.cat==="other" && !isScoreCard(c) && !c.isScoreCat; return true; });
+    let visible=cards.filter(c=>{
+    if(c.hidden) return false;
+    let s=c.sides && c.sides[c.side||0];
+    let cat=(s && s.cat)||c.cat;
+    if(filter==="all") return true;
+    if(filter==="perm") return cat==="perm";
+    if(filter==="stock") return cat==="stock" || (s && s.type==="track" && !s.scoreIsTotal && cat==="perm");
+    if(filter==="score") return isScoreCard(c) || c.isScoreCat;
+    if(filter==="other") return cat==="other" && !isScoreCard(c) && !c.isScoreCat;
+    return true;
+  });
   let listEl=document.getElementById("list"); listEl.className=viewMode==="mosaic"?"mosaic":"";
   let expEl=document.getElementById("expanded");
   if(viewMode==="mosaic" && expandedId!==null && expandedId!==undefined && cards[expandedId] && !cards[expandedId].hidden){ expEl.innerHTML=`<div class="expandedWrap"><div style="background:#e9c46a;color:#222;padding:10px;border-radius:10px;text-align:center;font-weight:bold;margin-bottom:8px">👆 Carte ouverte - Clique sur ❌ pour refermer et revenir à la mosaïque</div>${renderFullCard(cards[expandedId], expandedId)}<button onclick="closeExpanded()" style="background:#222;color:white">❌ Fermer cette carte</button></div>`; } else { expEl.innerHTML=""; }
