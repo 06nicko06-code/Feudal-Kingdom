@@ -401,11 +401,9 @@ function calcScores(){
   return {permTotal, details, grandTotal:permTotal};
 }
 function getProgress(c){
-  if(c.local){ let done=c.local.checked.filter(Boolean).length; return {done, total:c.local.checked.length, label:c.name, score:localTotal(c)}; }
-  if(c.gloire){ let done=c.gloire.circles.filter(cc=>cc.done).length; return {done, total:c.gloire.circles.length, label:c.name, score:gloireTotal(c)}; }
-  if(c.phases){ let ph=c.phases[c.phaseIdx||0]; let done=ph.checked.filter(Boolean).length; 
-    // MODE PRISON / Cartes à score : 2 par case cochée
-    // MODE BOUSSOLE : score fixe par phase
+  if(c.local && (c.side||0)===0){ let done=c.local.checked.filter(Boolean).length; return {done, total:c.local.checked.length, label:c.name, score:localTotal(c)}; }
+  if(c.gloire && (c.side||0)===0){ let done=c.gloire.circles.filter(cc=>cc.done).length; return {done, total:c.gloire.circles.length, label:c.name, score:gloireTotal(c)}; }
+  if(c.phases && (c.side||0)===0){ let ph=c.phases[c.phaseIdx||0]; let done=ph.checked.filter(Boolean).length;
     let phaseScore = (ph.scorePer ? ph.scorePer * done : ph.score);
     return {done, total:ph.icons.length, label:ph.name+" - Phase "+((c.phaseIdx||0)+1)+"/"+c.phases.length, score:phaseScore}; }
   let s=c.sides[c.side||0]; if(!s) return {done:0,total:1,label:"",score:0};
@@ -414,7 +412,7 @@ function getProgress(c){
   if(s.type==="track"){ let refMax = s.max || (s.effects && s.effects.length ? Math.max(...s.effects.map(e=>e.need)) : (s.total||1)); return {done:s.total, total:refMax, label:s.name, score:s.scoreIsTotal?(s.total||0)*(s.valuePerUnit||1):(s.fixedScore||0)}; }
   if(s.type==="glory"){ return {done:s.checked.filter(Boolean).length, total:s.checked.length, label:s.name, score:(s.checked||[]).reduce((sum,on,i)=>sum+(on?((s.gloryValues||[])[i]||0):0),0)}; }
   return {done:0,total:1,label:s.name,score:0};
-  }
+}
 function renderFullCard(c, ci){
   let hideBtn=`<button class="${c.hidden?"showBtn":"hideBtn"}" onclick="toggleHide(${ci})">${c.hidden?"↩️ Ré-afficher cette carte":"👁️ Masquer cette carte (purgée / terminée)"}</button>`;
   let hiddenLabel=c.hidden?`<div style="background:#666;color:white;font-size:12px;text-align:center;padding:4px;border-radius:6px;margin-bottom:6px">👁️ CARTE MASQUÉE</div>`:"";
