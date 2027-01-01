@@ -397,7 +397,7 @@ function getProgress(c){
     let phaseScore = (ph.scorePer ? ph.scorePer * done : ph.score);
     return {done, total:ph.icons.length, label:ph.name+" - Phase "+(idx+1)+"/"+c.phases.length, score:phaseScore}; }
   let s=c.sides[c.side||0]; if(!s) return {done:0,total:1,label:c.name,score:0};
-  if(s.type==="cases"){ return {done:s.checked.filter(Boolean).length, total:s.checked.length, label:s.name, score:s.baseScore||0}; }
+  if(s.type==="cases"){ let done=s.checked.filter(Boolean).length; return {done, total:s.checked.length, label:s.name, score:(s.baseScore||0)+done*(s.scorePer||0)}; }
   if(s.type==="score"){ let mc=-1; s.checked.forEach((v,i)=>{if(v) mc=i;}); return {done:mc+1,total:s.checked.length,label:s.name,score:mc>=0?(s.base+(s.scores[mc]||0)):0}; }
   if(s.type==="track"){ let refMax = s.max || (s.effects && s.effects.length ? Math.max(...s.effects.map(e=>e.need)) : (s.total||1)); return {done:s.total, total:refMax, label:s.name, score:s.scoreIsTotal?(s.total||0)*(s.valuePerUnit||1):(s.fixedScore||0)}; }
   if(s.type==="glory"){ return {done:s.checked.filter(Boolean).length, total:s.checked.length, label:s.name, score:(s.checked||[]).reduce((sum,on,i)=>sum+(on?((s.gloryValues||[])[i]||0):0),0)}; }
@@ -579,6 +579,7 @@ function editFormHtml(ci,c,s){
     h+=fld("ed_icons","Icônes séparées par des virgules",(s.icons||[]).join(","));
     h+=fld("ed_cols","Colonnes",s.cols||6);
     h+=fld("ed_baseScore","Score de base (vide = aucun)",s.baseScore??"");
+    h+=fld("ed_scorePer","Points par case cochée (0 = aucun)",s.scorePer||0);
   }
   if(s.type==="track"){
     h+=fld("ed_unit","Unité",s.unit||"");
@@ -628,6 +629,7 @@ function saveEdit(ci){
     s.checked=Array.from({length:n},(_,i)=>!!(s.checked&&s.checked[i]));
     s.cols=parseInt(val("ed_cols"))||6;
     s.baseScore=val("ed_baseScore")===""?null:num("ed_baseScore",0);
+    s.scorePer=num("ed_scorePer",0);
   } else if(s.type==="track"){
     s.unit=val("ed_unit"); s.max=val("ed_max")===""?null:parseInt(val("ed_max"));
     s.step=val("ed_step").split(",").map(x=>parseInt(x)).filter(x=>!isNaN(x));
