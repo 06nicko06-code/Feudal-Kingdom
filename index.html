@@ -281,7 +281,7 @@ function quickAdd(){
     if(isNewCat){ card.cat=forcedCat; card.counted=false; card.isCustomCat=true; if(card.sides) card.sides.forEach(s=>{ if(s.type==="track") s.scoreIsTotal=false; }); return card; }
     if(forcedCat==="perm") card.cat="perm";
     if(forcedCat==="stock") card.cat="stock";
-    if(forcedCat==="score") card.cat="other"; card.isScoreCat=true;
+    if(forcedCat==="score"){ card.cat="other"; card.isScoreCat=true; }
     if(forcedCat==="other") card.cat="other";
     return card;
   }
@@ -292,20 +292,21 @@ function quickAdd(){
       let name=parts[1]; let desc=parts[2]||""; let iconsStr=parts[3]||""; let per=parseInt(parts[4])||0; let base=parseInt(parts[5])||0;
       if(!name || !iconsStr){ alert("Ligne LOCAL incomplète : "+line); return; }
       let icons=iconsStr.split(";").map(x=>x.trim()).filter(x=>x!=="");
-      let card={id:"local_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, local:{icons:icons, checked:icons.map(()=>false), per:per, base:base}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]};
+      let card={id:"local_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, side:0, local:{icons:icons, checked:icons.map(()=>false), per:per, base:base}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]};
       cards.push(applyCat(card)); added++; return;
     }
     if(kind==="GLOIRE"){
       let name=parts[1]; let desc=parts[2]||"Cercles de gloire"; let n=parseInt(parts[3])||9;
       if(!name){ alert("Ligne GLOIRE incomplète : "+line); return; }
-      let card={id:"gloire_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, gloire:{circles:Array(n).fill(null).map(()=>({done:false, score:""}))}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]};
+      let card={id:"gloire_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, side:0, gloire:{circles:Array(n).fill(null).map(()=>({done:false, score:""}))}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]};
       cards.push(applyCat(card)); added++; return;
     }
     if(kind==="PHASE2_SCORE"){
       let name=parts[1]; let desc=parts[2]||""; let scores=(parts[3]||"").split(",").map(x=>parseFloat(x)).filter(x=>!isNaN(x));
       let card=cards[cards.length-1];
       if(!card || !name || !scores.length){ alert("Ligne PHASE2_SCORE incomplète ou aucune carte avant : "+line); return; }
-      card.cat="score";
+      if(card.side===undefined) card.side=0;
+      card.cat="other"; card.isScoreCat=true;
       card.sides[0].cat="score"; card.sides[0].scoreGlobal=false;
       card.sides.push({name:name, desc:desc, cat:"score", scoreGlobal:false, type:"score", scores:scores, costs:scores.map(()=>1), checked:scores.map(()=>false), base:0});
       return;
@@ -313,13 +314,10 @@ function quickAdd(){
     if(kind==="PHASE"){
       let genName=parts[1];
       if(!genName){ alert("Ligne PHASE incomplète : "+line); return; }
-      // Si tu as choisi "Cartes à score" dans le menu, le score est LOCAL, par case
       let quickCatVal = document.getElementById('quickCat') ? document.getElementById('quickCat').value : 'auto';
       let isScore = (quickCatVal === 'score');
       let phases=[];
-      for(let p=0; ;p++){ let base=2+p*4; if(!parts[base]) break; let pName=parts[base]; let pDesc=parts[base+1]||""; let pIconsStr=parts[base+2]||""; let pScore=parseInt(parts[base+3])||0; let pIcons=pIconsStr.split(";").map(x=>x.trim()).filter(x=>x!==""); if(pIcons.length===0) pIcons=["⬜","⬜","⬜","⬜"]; 
-        // MODE BOUSSOLE : score fixe par phase
-        // MODE PRISON / Cartes à score : score par case cochée
+      for(let p=0; ;p++){ let base=2+p*4; if(!parts[base]) break; let pName=parts[base]; let pDesc=parts[base+1]||""; let pIconsStr=parts[base+2]||""; let pScore=parseInt(parts[base+3])||0; let pIcons=pIconsStr.split(";").map(x=>x.trim()).filter(x=>x!==""); if(pIcons.length===0) pIcons=["⬜","⬜","⬜","⬜"];
         if(isScore){
           phases.push({name:pName, desc:pDesc, icons:pIcons, checked:pIcons.map(()=>false), score:0, scorePer:pScore});
         } else {
@@ -327,10 +325,10 @@ function quickAdd(){
         }
       }
       if(phases.length===0){ alert("Ligne PHASE sans phase : "+line); return; }
-      let card={id:"phase_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:genName, hidden:false, counted:true, phaseIdx:0, phases:phases, sides:[{name:genName, desc:"Carte à phases", type:"cases", cols:8, icons:[], checked:[]}]};
+      let card={id:"phase_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:genName, hidden:false, counted:true, phaseIdx:0, side:0, phases:phases, sides:[{name:genName, desc:"Carte à phases", type:"cases", cols:8, icons:[], checked:[]}]};
       cards.push(applyCat(card)); added++; return;
     }
-    if(kind!=="CASE" && kind!=="PERM" && kind!=="PERMCASE" && kind!=="TRACK" && kind!=="TRACKSCORE"){
+    if(kind!=="CASE" && kind!=="PERM" && kind!=="PERMCASE" && kind!=="TRACK" && kind!=="TRACKSCORE" && kind!=="STOCKAGE"){
       if(parts.length>=3){ let name=parts[0]; let desc=parts[1]||""; let iconsStr=parts[2]||""; let cols=parseInt(parts[3])||8; let icons=iconsStr.split(";").map(x=>x.trim()).filter(x=>x!==""); let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:true, side:0, sides:[{name:name, desc:desc, type:"cases", cols:cols, icons:icons, checked:icons.map(()=>false)}]}; cards.push(applyCat(card)); added++; return; } else { alert("Ligne pas comprise : "+line); return; }
     }
     if(kind==="CASE"){
@@ -358,27 +356,27 @@ function quickAdd(){
       cards.push(applyCat(card)); added++;
     }
     if(kind==="TRACK" || kind==="TRACKSCORE"){
-  let isScore=kind==="TRACKSCORE";
-  let name=parts[1]; let desc=parts[2]||""; let unit=parts[3]||"📦"; let maxStr=parts[4]||""; let max=maxStr===""?null:parseInt(maxStr); let stepStr=parts[5]||"1"; let step=stepStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); if(step.length===0) step=[1]; let costPer=parts[6]||""; let goalsStr=parts[7]||""; let goals=goalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let texts=(parts[8]||"").split(";").map(x=>x.trim()); let effects=goals.map((g,idx)=>({need:g, text:texts[idx]||("Objectif "+g+" atteint"), used:false})); 
-  let sideRecto={name:name, desc:desc, type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, effects:effects};
-  if(isScore) sideRecto.scoreIsTotal=true;
-  let sides=[sideRecto];
-  if(parts[9]){ let vName=parts[9]; let vMaxStr=parts[10]||""; let vMax=vMaxStr===""?null:parseInt(vMaxStr); let vFixed=parseInt(parts[11])||0; let vGoalsStr=parts[12]||""; let vGoals=vGoalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let vTexts=(parts[13]||"").split(";").map(x=>x.trim()); let vEffects=vGoals.map((g,idx)=>({need:g, text:vTexts[idx]||("Objectif "+g+" atteint"), used:false})); let vSide={name:vName, desc:desc+" - Verso. Score fixe "+vFixed, type:"track", total:0, unit:unit, max:vMax, step:step, costPer:costPer, fixedScore:vFixed, effects:vEffects}; if(isScore) vSide.scoreIsTotal=true; sides.push(vSide); } 
-  else { let vSide={name:name+" (verso)", desc:"Verso", type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, effects:effects}; if(isScore) vSide.scoreIsTotal=true; sides.push(vSide); }
-  let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"perm", name:name, hidden:false, counted:true, side:0, sides:sides};
-  if(kind==="TRACK"){ card.cat="perm"; card.isScoreCat=false; card.counted=true; card.isCustomCat=false; cards.push(card); }
-  else { card.cat="other"; card.isScoreCat=true; card.counted=true; card.isCustomCat=false; cards.push(card); }
-  added++;
-}
+      let isScore=kind==="TRACKSCORE";
+      let name=parts[1]; let desc=parts[2]||""; let unit=parts[3]||"📦"; let maxStr=parts[4]||""; let max=maxStr===""?null:parseInt(maxStr); let stepStr=parts[5]||"1"; let step=stepStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); if(step.length===0) step=[1]; let costPer=parts[6]||""; let goalsStr=parts[7]||""; let goals=goalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let texts=(parts[8]||"").split(";").map(x=>x.trim()); let effects=goals.map((g,idx)=>({need:g, text:texts[idx]||("Objectif "+g+" atteint"), used:false}));
+      let sideRecto={name:name, desc:desc, type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, effects:effects};
+      if(isScore) sideRecto.scoreIsTotal=true;
+      let sides=[sideRecto];
+      if(parts[9]){ let vName=parts[9]; let vMaxStr=parts[10]||""; let vMax=vMaxStr===""?null:parseInt(vMaxStr); let vFixed=parseInt(parts[11])||0; let vGoalsStr=parts[12]||""; let vGoals=vGoalsStr.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)); let vTexts=(parts[13]||"").split(";").map(x=>x.trim()); let vEffects=vGoals.map((g,idx)=>({need:g, text:vTexts[idx]||("Objectif "+g+" atteint"), used:false})); let vSide={name:vName, desc:desc+" - Verso. Score fixe "+vFixed, type:"track", total:0, unit:unit, max:vMax, step:step, costPer:costPer, fixedScore:vFixed, effects:vEffects}; if(isScore) vSide.scoreIsTotal=true; sides.push(vSide); }
+      else { let vSide={name:name+" (verso)", desc:"Verso", type:"track", total:0, unit:unit, max:max, step:step, costPer:costPer, fixedScore:0, effects:effects}; if(isScore) vSide.scoreIsTotal=true; sides.push(vSide); }
+      let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"perm", name:name, hidden:false, counted:true, side:0, sides:sides};
+      if(kind==="TRACK"){ card.cat="perm"; card.isScoreCat=false; card.counted=true; card.isCustomCat=false; cards.push(card); }
+      else { card.cat="other"; card.isScoreCat=true; card.counted=true; card.isCustomCat=false; cards.push(card); }
+      added++;
+    }
     if(kind==="STOCKAGE"){
-  let name=parts[1]; let desc=parts[2]||"";
-  let per=parseInt(parts[3])||0;
-  let sideRecto={name:name, desc:desc, type:"track", total:0, unit:"O", max:null, step:[-1,1,5], costPer:"", fixedScore:0, effects:[], scoreIsTotal:false};
-  let vSide={name:name+" (verso)", desc:"Verso", type:"track", total:0, unit:"O", max:null, step:[-1,1,5], costPer:"", fixedScore:0, effects:[], scoreIsTotal:false};
-  let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"stock", name:name, hidden:false, counted:false, side:0, sides:[sideRecto, vSide], isScoreCat:true, isCustomCat:false, local:{per:per, base:0}};
-  cards.push(card);
-  added++;
-}
+      let name=parts[1]; let desc=parts[2]||"";
+      let per=parseInt(parts[3])||0;
+      let sideRecto={name:name, desc:desc, type:"track", total:0, unit:"O", max:null, step:[-1,1,5], costPer:"", fixedScore:0, effects:[], scoreIsTotal:false};
+      let vSide={name:name+" (verso)", desc:"Verso", type:"track", total:0, unit:"O", max:null, step:[-1,1,5], costPer:"", fixedScore:0, effects:[], scoreIsTotal:false};
+      let card={id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"stock", name:name, hidden:false, counted:false, side:0, sides:[sideRecto, vSide], isScoreCat:true, isCustomCat:false, local:{per:per, base:0}};
+      cards.push(card);
+      added++;
+    }
   });
   document.getElementById("quickInput").value="";
   saveLocal();
