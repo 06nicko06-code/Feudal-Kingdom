@@ -208,22 +208,23 @@ function getDefaults(){
     {id:"jeune58", cat:"other", name:"Jeune Forêt (58)", hidden:false, counted:true, side:0, sides:[{name:"Jeune Forêt (58)", desc:"Terrain. Ajoutez 1 ⊗ de haut en bas. Quand tu coches une ✳️ : Ajoutez une vignette 2 à la production.", type:"cases", cols:1, icons:["✳️","⬜","✳️","⬜","✳️"], checked:[false,false,false,false,false]}]},
     {id:"lord55", cat:"other", name:"Lord Aethan (55)", hidden:false, counted:true, side:0, sides:[{name:"Lord Aethan (55)", desc:"Personne. Coût : 1 🪙 Pièce + 1 🪵 Bois + 1 🪨 Pierre. Score 2. ✅ Découvrez la Coopération (80). ✅ Découvrez le Domaine (81). ♾️ Ajoutez 1 ⊗.", type:"cases", cols:8, icons:["🪙🪙","🪙🪙","🪵🪵","🪵🪵","🪨🪨","🛢️","⚔️","🔩"], checked:[false,false,false,false,false,false,false,false]}]},
     {id:"nav98", cat:"other", name:"Navigation Maritime (98)", hidden:false, counted:true, side:0, sides:[{name:"Navigation Maritime (98)", desc:"Carte à phases", type:"cases", cols:8, icons:[], checked:[]}]},
-    {id:"gloire135", cat:"other", name:"États Vassaux (135)", hidden:false, counted:true, gloire:{circles:Array(9).fill(null).map(()=>({done:false, score:""}))}, sides:[{name:"États Vassaux (135)", desc:"Terrain. ✅ Réinitialisez cette carte.", type:"cases", cols:8, icons:[], checked:[]}]},
-    {id:"localJemimah", cat:"other", name:"Reine Jemimah", hidden:false, counted:false, local:{icons:["⬜","⬜","⬜","⬜","⬜","⬜","⬜"], checked:[false,false,false,false,false,false,false], per:3, base:0}, sides:[{name:"Reine Jemimah", desc:"Personne - Dame. ✅ Défaussez 1 Personne comportant 5 🪙 ou plus pour inscrire 1 ⊗ ci-dessous. *Vaut 3 🪙 par ⊗.", type:"cases", cols:8, icons:[], checked:[]}]},
-    {id:"localTemple", cat:"other", name:"Temple de la Lumière", hidden:false, counted:false, local:{icons:["⬜","⬜","⬜","⬜"], checked:[false,false,false,false], per:10, base:30}, sides:[{name:"Temple de la Lumière", desc:"Bâtiment. ⚡ Fin du Tour : Défaussez pour que jusqu'à 5 cartes maximum restent en jeu. ⏳ Dépensez 🛢️🛢️🛢️🛢️ pour inscrire ⊗. *Lorsque vous la purgez, cette carte vaut +10 🏅 par ⊗.", type:"cases", cols:8, icons:[], checked:[]}]}
+    {id:"gloire135", cat:"other", name:"États Vassaux (135)", hidden:false, counted:true, side:0, gloire:{circles:Array(9).fill(null).map(()=>({done:false, score:""}))}, sides:[{name:"États Vassaux (135)", desc:"Terrain. ✅ Réinitialisez cette carte.", type:"cases", cols:8, icons:[], checked:[]}]},
+    {id:"localJemimah", cat:"other", name:"Reine Jemimah", hidden:false, counted:false, side:0, local:{icons:["⬜","⬜","⬜","⬜","⬜","⬜","⬜"], checked:[false,false,false,false,false,false,false], per:3, base:0}, sides:[{name:"Reine Jemimah", desc:"Personne - Dame. ✅ Défaussez 1 Personne comportant 5 🪙 ou plus pour inscrire 1 ⊗ ci-dessous. *Vaut 3 🪙 par ⊗.", type:"cases", cols:8, icons:[], checked:[]}]},
+    {id:"localTemple", cat:"other", name:"Temple de la Lumière", hidden:false, counted:false, side:0, local:{icons:["⬜","⬜","⬜","⬜"], checked:[false,false,false,false], per:10, base:30}, sides:[{name:"Temple de la Lumière", desc:"Bâtiment. ⚡ Fin du Tour : Défaussez pour que jusqu'à 5 cartes maximum restent en jeu. ⏳ Dépensez 🛢️🛢️🛢️🛢️ pour inscrire ⊗. *Lorsque vous la purgez, cette carte vaut +10 🏅 par ⊗.", type:"cases", cols:8, icons:[], checked:[]}]}
   ];
 }
 let cards=data.cards;
 if(!cards){
   let old=null; try{ old=JSON.parse(localStorage.getItem("fk_v16")||"null"); if(old && old.cards) old=old.cards; }catch(e){}
   if(old && Array.isArray(old)){ cards=old; } else cards=getDefaults();
-  cards.forEach(c=>{ if(!c.cat) c.cat="perm"; if(c.hidden===undefined) c.hidden=false; if(c.counted===undefined) c.counted=true; if(c.phases && c.phaseIdx===undefined) c.phaseIdx=0; if(c.gloire && !c.gloire.circles) c.gloire={circles:[]}; if(c.local){ if(c.local.manualScore!==undefined) delete c.local.manualScore; if(c.local.per===undefined) c.local.per=0; if(c.local.base===undefined) c.local.base=0; } });
+  cards.forEach(c=>{ if(!c.cat) c.cat="perm"; if(c.hidden===undefined) c.hidden=false; if(c.counted===undefined) c.counted=true; if(c.side===undefined) c.side=0; if(c.phases && c.phaseIdx===undefined) c.phaseIdx=0; if(c.gloire && !c.gloire.circles) c.gloire={circles:[]}; if(c.local){ if(c.local.manualScore!==undefined) delete c.local.manualScore; if(c.local.per===undefined) c.local.per=0; if(c.local.base===undefined) c.local.base=0; } });
   data.cards=cards;
 }
 getDefaults().forEach(d=>{ if(!cards.find(c=>c.id===d.id)) cards.push(d); });
 cards.forEach(c=>{
   if(c.hidden===undefined) c.hidden=false;
   if(c.counted===undefined) c.counted=true;
+  if(c.side===undefined) c.side=0;
   if(c.phases && c.phaseIdx===undefined) c.phaseIdx=0;
   if(c.gloire && !c.gloire.circles) c.gloire={circles:[]};
   if(c.local){ if(c.local.manualScore!==undefined) delete c.local.manualScore; if(c.local.per===undefined) c.local.per=0; if(c.local.base===undefined) c.local.base=0; }
