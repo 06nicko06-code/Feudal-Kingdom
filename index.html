@@ -302,16 +302,6 @@ function quickAdd(){
       let card={id:"gloire_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), cat:"other", name:name, hidden:false, counted:false, side:0, gloire:{circles:Array(n).fill(null).map(()=>({done:false, score:""}))}, sides:[{name:name, desc:desc, type:"cases", cols:8, icons:[], checked:[]}]};
       cards.push(applyCat(card)); added++; return;
     }
-    if(kind==="PHASE2_SCORE"){
-      let name=parts[1]; let desc=parts[2]||""; let scores=(parts[3]||"").split(",").map(x=>parseFloat(x)).filter(x=>!isNaN(x));
-      let card=cards[cards.length-1];
-      if(!card || !name || !scores.length){ alert("Ligne PHASE2_SCORE incomplète ou aucune carte avant : "+line); return; }
-      if(card.side===undefined) card.side=0;
-      card.cat="other"; card.isScoreCat=true;
-      card.sides[0].cat="score"; card.sides[0].scoreGlobal=false;
-      card.sides.push({name:name, desc:desc, cat:"score", scoreGlobal:false, type:"score", scores:scores, costs:scores.map(()=>1), checked:scores.map(()=>false), base:0});
-      return;
-    }
     if(kind==="PHASE"){
       let genName=parts[1];
       if(!genName){ alert("Ligne PHASE incomplète : "+line); return; }
